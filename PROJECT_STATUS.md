@@ -7,6 +7,24 @@ model present, dedicated UI pending), **Not started**. A completed demo is **not
 _Last updated: this build session. Verified via `npm run typecheck`, `npm run build`, `npm test` (23/23),
 `npm run db:reset`, server boot + API checks, and Playwright screenshots (FR/AR, light/dark)._
 
+## ⚠️ Demo / constant-data mode (current working tree)
+By request, the **client now runs entirely on in-browser constant data** — the database and the
+Express `/api` layer are **no longer called by the UI**. Every interface (admin, worker, farmer,
+client, finance, reports, portals) is populated from fixed demo data so the app can be opened and
+tested standalone, without a server or database.
+
+- **One-click demo login per profile** on the login screen: Administrateur, Employé (général),
+  Comptable, Ingénieur agronome, Caissier, Agriculteur, Client — each signs in directly (no password).
+- **How it works:** all requests funnel through `client/src/api/client.ts`, which now routes to an
+  in-browser mock backend (`client/src/api/mock/backend.ts`) served from constant data
+  (`client/src/api/mock/seed.ts`). Session is kept in `localStorage`; creates/edits/archives mutate an
+  in-memory copy and reset on full page reload.
+- **Run it:** `npm run dev:client` (Vite only, no backend needed), or `npm run build:client` + `npx vite preview`.
+- **Preserved:** the original server, double-entry finance domain, permission registry, schema and
+  seed are untouched (`npm test` still passes 23/23). The `Implemented (UI+API+DB…)` rows below
+  describe that original backend; in this working tree the UI is wired to constant data instead of it.
+  To restore live DB wiring, point `request()` in `client/src/api/client.ts` back at `fetch('/api' + path)`.
+
 ## Foundation (Phase 1)
 | Area | Status | Where |
 |---|---|---|

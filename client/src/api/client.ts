@@ -1,3 +1,5 @@
+import { handle, mockDownload, type MockError } from './mock/backend';
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -9,21 +11,22 @@ export class ApiError extends Error {
   }
 }
 
+function isMockError(e: unknown): e is MockError {
+  return typeof e === 'object' && e !== null && (e as { __mockError?: boolean }).__mockError === true;
+}
+
+/**
+ * All data now comes from the in-browser mock backend (constant demo data).
+ * The database connection and the Express `/api` layer are no longer used by
+ * the client — the app runs fully standalone for demos and UI testing.
+ */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    method,
-    credentials: 'include',
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  if (res.status === 204) return undefined as T;
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!res.ok) {
-    const err = data ?? {};
-    throw new ApiError(res.status, err.error ?? 'error', err.message ?? 'Erreur', err.fields);
+  try {
+    return (await handle(method, path, body)) as T;
+  } catch (e) {
+    if (isMockError(e)) throw new ApiError(e.status, e.code, e.message, e.fields);
+    throw new ApiError(500, 'error', e instanceof Error ? e.message : 'Erreur');
   }
-  return data as T;
 }
 
 export const api = {
@@ -34,11 +37,9 @@ export const api = {
   del: <T>(path: string) => request<T>('DELETE', path),
 };
 
-/** Trigger a CSV download from an authenticated report endpoint. */
+/** Trigger a CSV download from a (mock) report endpoint. */
 export async function downloadFile(path: string, filename: string): Promise<void> {
-  const res = await fetch(`/api${path}`, { credentials: 'include' });
-  if (!res.ok) throw new ApiError(res.status, 'download_failed', 'Échec du téléchargement');
-  const blob = await res.blob();
+  const blob = await mockDownload(path);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
