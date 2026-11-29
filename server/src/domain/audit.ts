@@ -13,8 +13,8 @@ export interface AuditInput {
 }
 
 /** Append an immutable audit record. Credentials/tokens must never be passed. */
-export function audit(input: AuditInput): void {
-  run(
+export async function audit(input: AuditInput): Promise<void> {
+  await run(
     `INSERT INTO audit_log (actor_id, actor_name, action, module, entity, entity_id, reference, summary, metadata)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [

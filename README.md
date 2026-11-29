@@ -13,7 +13,7 @@ logistique, stock et **trésorerie en partie double** — interface **française
 
 | Couche | Choix | Pourquoi |
 |---|---|---|
-| Base de données | **`node:sqlite`** (intégré à Node 22) | Zéro dépendance native, zéro téléchargement — la démo tourne partout. Cible production : PostgreSQL (voir `docs/ARCHITECTURE.md`). |
+| Base de données | **libSQL** (SQLite) — fichier local en dev, **Turso** hébergé en serverless | SQL compatible SQLite, fonctionne sur Vercel via HTTP. Voir `docs/DEPLOYMENT.md`. |
 | Serveur | **Express + TypeScript** | API REST, permissions appliquées à chaque route. |
 | Client | **React + Vite + TypeScript + Tailwind** | SPA, i18n FR/AR, RTL, thèmes clair/sombre. |
 | Monnaie | **Entiers (centimes)** | Arithmétique exacte, aucune dérive flottante. |
@@ -40,6 +40,13 @@ NODE_ENV=production npm start # Express sert l'API + le client sur http://localh
 ```
 
 En production, le mode démo est désactivé : pas de cartes de comptes, pas de réinitialisation.
+
+### Déploiement (Vercel + Turso, ou hôte Node)
+
+Voir **`docs/DEPLOYMENT.md`** pour les étapes exactes : créer une base Turso, la
+remplir une fois (`DATABASE_URL=… DATABASE_AUTH_TOKEN=… npm run db:seed`), puis
+importer le dépôt sur Vercel avec ces variables d'environnement. Un hôte Node
+persistant (Render/Railway/Fly) fonctionne aussi avec `npm run build && npm start`.
 
 ## Scripts
 

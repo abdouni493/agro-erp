@@ -17,6 +17,19 @@ export const config = {
     return this.nodeEnv === 'production';
   },
   databaseFile: path.resolve(ROOT, env('DATABASE_FILE', './data/agro-erp.db')),
+  /**
+   * libSQL connection URL. Prefer DATABASE_URL (e.g. libsql://<db>.turso.io for
+   * Vercel/Turso). Otherwise fall back to a local file: URL from DATABASE_FILE.
+   */
+  get databaseUrl(): string {
+    const url = process.env.DATABASE_URL;
+    if (url && url !== '') return url;
+    return `file:${this.databaseFile}`;
+  },
+  get databaseAuthToken(): string | undefined {
+    const t = process.env.DATABASE_AUTH_TOKEN;
+    return t && t !== '' ? t : undefined;
+  },
   sessionSecret: env('SESSION_SECRET', 'dev-only-insecure-secret-change-me'),
   // Demo mode is only ever active outside production.
   get demoMode() {

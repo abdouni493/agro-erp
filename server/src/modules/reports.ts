@@ -17,7 +17,7 @@ interface ReportDef {
   category: string;
   columns: ReportColumn[];
   requiresFinance?: boolean;
-  query: (from: string, to: string) => Record<string, unknown>[];
+  query: (from: string, to: string) => Promise<Record<string, unknown>[]>;
 }
 
 const dateFilter = (col: string, from: string, to: string): { clause: string; params: unknown[] } => {
@@ -165,7 +165,7 @@ router.get(
 
 router.get(
   '/:type',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
     if (!can(c.user.accountType, c.perms, 'reports.access')) throw new HttpError(403, 'forbidden', 'Accès refusé');
     const def = REPORTS.find((r) => r.id === req.params.type);
@@ -175,7 +175,7 @@ router.get(
     }
     const from = typeof req.query.from === 'string' ? req.query.from : '';
     const to = typeof req.query.to === 'string' ? req.query.to : '';
-    const rows = def.query(from, to);
+    const rows = await def.query(from, to);
     const format = req.query.format;
 
     if (format === 'csv') {

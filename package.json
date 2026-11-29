@@ -13,6 +13,9 @@
     "dev:client": "vite",
     "build": "npm run build:client",
     "build:client": "vite build",
+    "build:server": "node scripts/build-server.mjs",
+    "vercel-build": "npm run build:client && npm run build:server",
+    "gen:schema": "node scripts/gen-schema.mjs",
     "start": "NODE_NO_WARNINGS=1 NODE_ENV=production tsx server/src/index.ts",
     "db:migrate": "NODE_NO_WARNINGS=1 tsx server/src/db/migrate.ts",
     "db:seed": "NODE_NO_WARNINGS=1 tsx server/src/db/seed.ts",
@@ -23,6 +26,7 @@
     "test:watch": "NODE_NO_WARNINGS=1 vitest"
   },
   "dependencies": {
+    "@libsql/client": "^0.14.0",
     "@tanstack/react-query": "5.59.16",
     "bcryptjs": "2.4.3",
     "cookie": "0.6.0",
@@ -48,6 +52,7 @@
     "@vitejs/plugin-react": "4.3.3",
     "autoprefixer": "10.4.20",
     "concurrently": "9.0.1",
+    "esbuild": "^0.24.0",
     "eslint": "8.57.1",
     "postcss": "8.4.47",
     "tailwindcss": "3.4.14",

@@ -2,20 +2,16 @@ import { get, run } from '../db/connection.js';
 
 /**
  * Generate the next business reference for a prefix, e.g. AGR-2026-0001.
- * Concurrency-safe: the counter is updated atomically inside the caller's
- * transaction (or its own) and the row is locked via the UPDATE.
+ * Runs inside the caller's transaction so the counter update is atomic.
  */
-export function nextRef(prefix: string, year = new Date().getFullYear()): string {
-  run(
+export async function nextRef(prefix: string, year = new Date().getFullYear()): Promise<string> {
+  await run(
     `INSERT INTO reference_sequences (prefix, year, counter) VALUES (?, ?, 0)
      ON CONFLICT(prefix, year) DO NOTHING`,
     [prefix, year],
   );
-  run(
-    `UPDATE reference_sequences SET counter = counter + 1 WHERE prefix = ? AND year = ?`,
-    [prefix, year],
-  );
-  const row = get<{ counter: number }>(
+  await run(`UPDATE reference_sequences SET counter = counter + 1 WHERE prefix = ? AND year = ?`, [prefix, year]);
+  const row = await get<{ counter: number }>(
     `SELECT counter FROM reference_sequences WHERE prefix = ? AND year = ?`,
     [prefix, year],
   );

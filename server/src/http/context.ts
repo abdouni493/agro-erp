@@ -28,19 +28,23 @@ export class HttpError extends Error {
 }
 
 /** Populate req.user / req.perms from the session cookie (does not enforce). */
-export function attachUser(req: Request, _res: Response, next: NextFunction): void {
-  const header = req.headers.cookie;
-  if (header) {
-    const cookies = parseCookie(header);
-    const sid = cookies[config.sessionCookieName];
-    if (sid) {
-      const user = userForSession(sid);
-      if (user) {
-        req.user = user;
-        req.sessionId = sid;
-        req.perms = user.accountType === 'ADMIN' ? new Map() : resolvePermissions(user.id);
+export async function attachUser(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  try {
+    const header = req.headers.cookie;
+    if (header) {
+      const cookies = parseCookie(header);
+      const sid = cookies[config.sessionCookieName];
+      if (sid) {
+        const user = await userForSession(sid);
+        if (user) {
+          req.user = user;
+          req.sessionId = sid;
+          req.perms = user.accountType === 'ADMIN' ? new Map() : await resolvePermissions(user.id);
+        }
       }
     }
+  } catch {
+    /* best-effort: unauthenticated on any error */
   }
   next();
 }

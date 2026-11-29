@@ -5,13 +5,13 @@ import { resolvePermissions, can, scopeOf } from '../server/src/permissions/serv
 
 let userId: number;
 
-beforeAll(() => {
-  freshDb();
-  userId = run(`INSERT INTO users (email, password_hash, account_type, full_name) VALUES ('w@x.dz','h','WORKER','Worker')`, []).lastInsertRowid;
+beforeAll(async () => {
+  await freshDb();
+  userId = (await run(`INSERT INTO users (email, password_hash, account_type, full_name) VALUES ('w@x.dz','h','WORKER','Worker')`, [])).lastInsertRowid;
   const grant = (key: string, scope: string, effect: string, expires: string | null = null) =>
     run(`INSERT INTO user_permissions (user_id, perm_key, scope, effect, expires_at) VALUES (?,?,?,?,?)`, [userId, key, scope, effect, expires]);
-  grant('farmers.view', 'assigned', 'allow');
-  grant('farmers.create', 'all', 'allow');
+  await grant('farmers.view', 'assigned', 'allow');
+  await grant('farmers.create', 'all', 'allow');
 });
 
 describe('permission resolution (deny-by-default, deny wins)', () => {
@@ -21,34 +21,32 @@ describe('permission resolution (deny-by-default, deny wins)', () => {
     expect(scopeOf('ADMIN', empty, 'farmers.view')).toBe('all');
   });
 
-  it('grants only explicitly allowed keys, with their scope', () => {
-    const perms = resolvePermissions(userId);
+  it('grants only explicitly allowed keys, with their scope', async () => {
+    const perms = await resolvePermissions(userId);
     expect(can('WORKER', perms, 'farmers.view')).toBe(true);
     expect(scopeOf('WORKER', perms, 'farmers.view')).toBe('assigned');
     expect(can('WORKER', perms, 'farmers.create')).toBe(true);
   });
 
-  it('denies ungranted keys (default deny)', () => {
-    const perms = resolvePermissions(userId);
+  it('denies ungranted keys (default deny)', async () => {
+    const perms = await resolvePermissions(userId);
     expect(can('WORKER', perms, 'finance_cash.view_balance')).toBe(false);
     expect(scopeOf('WORKER', perms, 'finance_cash.view_balance')).toBe('none');
   });
 
-  it('an explicit deny row removes a key even if an allow exists', () => {
-    // Replace the export rows with an explicit allow + deny pair (same key),
-    // which the UNIQUE constraint would otherwise block, by using distinct keys.
-    const uid = run(`INSERT INTO users (email, password_hash, account_type, full_name) VALUES ('d@x.dz','h','WORKER','D')`, []).lastInsertRowid;
-    run(`INSERT INTO user_permissions (user_id, perm_key, scope, effect) VALUES (?, 'contracts.view', 'all', 'allow')`, [uid]);
-    run(`INSERT INTO user_permissions (user_id, perm_key, scope, effect) VALUES (?, 'contracts.approve', 'all', 'deny')`, [uid]);
-    const perms = resolvePermissions(uid);
+  it('an explicit deny row removes a key even if an allow exists', async () => {
+    const uid = (await run(`INSERT INTO users (email, password_hash, account_type, full_name) VALUES ('d@x.dz','h','WORKER','D')`, [])).lastInsertRowid;
+    await run(`INSERT INTO user_permissions (user_id, perm_key, scope, effect) VALUES (?, 'contracts.view', 'all', 'allow')`, [uid]);
+    await run(`INSERT INTO user_permissions (user_id, perm_key, scope, effect) VALUES (?, 'contracts.approve', 'all', 'deny')`, [uid]);
+    const perms = await resolvePermissions(uid);
     expect(can('WORKER', perms, 'contracts.view')).toBe(true);
     expect(can('WORKER', perms, 'contracts.approve')).toBe(false);
   });
 
-  it('ignores expired allow grants', () => {
-    const uid = run(`INSERT INTO users (email, password_hash, account_type, full_name) VALUES ('e@x.dz','h','WORKER','E')`, []).lastInsertRowid;
-    run(`INSERT INTO user_permissions (user_id, perm_key, scope, effect, expires_at) VALUES (?, 'projects.view', 'all', 'allow', '2000-01-01T00:00:00Z')`, [uid]);
-    const perms = resolvePermissions(uid);
+  it('ignores expired allow grants', async () => {
+    const uid = (await run(`INSERT INTO users (email, password_hash, account_type, full_name) VALUES ('e@x.dz','h','WORKER','E')`, [])).lastInsertRowid;
+    await run(`INSERT INTO user_permissions (user_id, perm_key, scope, effect, expires_at) VALUES (?, 'projects.view', 'all', 'allow', '2000-01-01T00:00:00Z')`, [uid]);
+    const perms = await resolvePermissions(uid);
     expect(can('WORKER', perms, 'projects.view')).toBe(false);
   });
 });

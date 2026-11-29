@@ -13,14 +13,14 @@ router.use(requireAuth);
 // --- Reference data for form selects ---------------------------------------
 router.get(
   '/lookups',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     ctx(req);
     res.json({
-      departments: all(`SELECT id, code, name_fr, name_ar FROM departments WHERE archived_at IS NULL ORDER BY code`),
-      employees: all(`SELECT id, reference, (first_name || ' ' || last_name) AS name, job_title, department_id FROM employees WHERE archived_at IS NULL AND status = 'actif' ORDER BY last_name`),
-      productCategories: all(`SELECT id, name_fr, name_ar FROM product_categories ORDER BY name_fr`),
-      cashRegisters: all(`SELECT id, reference, label FROM cash_registers WHERE archived_at IS NULL`),
-      bankAccounts: all(`SELECT id, reference, label FROM bank_accounts WHERE archived_at IS NULL`),
+      departments: await all(`SELECT id, code, name_fr, name_ar FROM departments WHERE archived_at IS NULL ORDER BY code`),
+      employees: await all(`SELECT id, reference, (first_name || ' ' || last_name) AS name, job_title, department_id FROM employees WHERE archived_at IS NULL AND status = 'actif' ORDER BY last_name`),
+      productCategories: await all(`SELECT id, name_fr, name_ar FROM product_categories ORDER BY name_fr`),
+      cashRegisters: await all(`SELECT id, reference, label FROM cash_registers WHERE archived_at IS NULL`),
+      bankAccounts: await all(`SELECT id, reference, label FROM bank_accounts WHERE archived_at IS NULL`),
       templates: TEMPLATES.map((t) => ({ id: t.id, labelFr: t.labelFr, labelAr: t.labelAr, descriptionFr: t.descriptionFr })),
       wilayas: WILAYAS,
     });
@@ -30,11 +30,11 @@ router.get(
 // --- Farmer dossier (consolidated detail) ----------------------------------
 router.get(
   '/farmer-dossier/:id',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
     if (!can(c.user.accountType, c.perms, 'farmers.view')) throw new HttpError(403, 'forbidden', 'Accès refusé');
     const id = Number(req.params.id);
-    const farmer = get<Record<string, unknown>>(`SELECT * FROM farmers WHERE id = ?`, [id]);
+    const farmer = await get<Record<string, unknown>>(`SELECT * FROM farmers WHERE id = ?`, [id]);
     if (!farmer) throw new HttpError(404, 'not_found', 'Introuvable');
 
     // Record scope: a worker limited to assigned records can only open his own.
@@ -49,12 +49,12 @@ router.get(
 
     res.json({
       farmer,
-      farms: all(`SELECT id, reference, name, wilaya, total_area_m2, water_source FROM farms WHERE farmer_id = ? AND archived_at IS NULL`, [id]),
-      contracts: all(`SELECT id, reference, title, contract_type, status, value_minor, start_date, end_date FROM contracts WHERE farmer_id = ? ORDER BY created_at DESC`, [id]),
-      projects: all(`SELECT id, reference, title, status, progress, planned_end FROM projects WHERE farmer_id = ? AND archived_at IS NULL ORDER BY created_at DESC`, [id]),
-      visits: all(`SELECT id, reference, purpose, status, scheduled_at FROM field_visits WHERE farmer_id = ? ORDER BY scheduled_at DESC LIMIT 20`, [id]),
-      offers: all(`SELECT id, reference, label, quantity, unit, proposed_price_minor, status FROM farmer_offers WHERE farmer_id = ? AND archived_at IS NULL ORDER BY created_at DESC`, [id]),
-      production: all(`SELECT id, reference, crop_type, expected_yield_kg, actual_yield_kg, status FROM production_cycles WHERE farmer_id = ? ORDER BY created_at DESC LIMIT 20`, [id]),
+      farms: await all(`SELECT id, reference, name, wilaya, total_area_m2, water_source FROM farms WHERE farmer_id = ? AND archived_at IS NULL`, [id]),
+      contracts: await all(`SELECT id, reference, title, contract_type, status, value_minor, start_date, end_date FROM contracts WHERE farmer_id = ? ORDER BY created_at DESC`, [id]),
+      projects: await all(`SELECT id, reference, title, status, progress, planned_end FROM projects WHERE farmer_id = ? AND archived_at IS NULL ORDER BY created_at DESC`, [id]),
+      visits: await all(`SELECT id, reference, purpose, status, scheduled_at FROM field_visits WHERE farmer_id = ? ORDER BY scheduled_at DESC LIMIT 20`, [id]),
+      offers: await all(`SELECT id, reference, label, quantity, unit, proposed_price_minor, status FROM farmer_offers WHERE farmer_id = ? AND archived_at IS NULL ORDER BY created_at DESC`, [id]),
+      production: await all(`SELECT id, reference, crop_type, expected_yield_kg, actual_yield_kg, status FROM production_cycles WHERE farmer_id = ? ORDER BY created_at DESC LIMIT 20`, [id]),
     });
   }),
 );
@@ -62,7 +62,7 @@ router.get(
 // --- Audit log --------------------------------------------------------------
 router.get(
   '/audit',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
     if (!can(c.user.accountType, c.perms, 'audit.view')) throw new HttpError(403, 'forbidden', 'Accès refusé');
     const lq = parseListQuery(req);
@@ -73,8 +73,8 @@ router.get(
       params.push(`%${lq.q}%`, `%${lq.q}%`, `%${lq.q}%`, `%${lq.q}%`);
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-    const rows = all(`SELECT * FROM audit_log ${whereSql} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...params, lq.pageSize, (lq.page - 1) * lq.pageSize]);
-    const total = get<{ n: number }>(`SELECT COUNT(*) AS n FROM audit_log ${whereSql}`, params)?.n ?? 0;
+    const rows = await all(`SELECT * FROM audit_log ${whereSql} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...params, lq.pageSize, (lq.page - 1) * lq.pageSize]);
+    const total = (await get<{ n: number }>(`SELECT COUNT(*) AS n FROM audit_log ${whereSql}`, params))?.n ?? 0;
     res.json({ rows, total, page: lq.page, pageSize: lq.pageSize });
   }),
 );
@@ -82,25 +82,25 @@ router.get(
 // --- Notifications ----------------------------------------------------------
 router.get(
   '/notifications',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
-    const rows = all(`SELECT * FROM notifications WHERE user_id = ? OR user_id IS NULL ORDER BY created_at DESC LIMIT 100`, [c.user.id]);
+    const rows = await all(`SELECT * FROM notifications WHERE user_id = ? OR user_id IS NULL ORDER BY created_at DESC LIMIT 100`, [c.user.id]);
     res.json({ rows });
   }),
 );
 router.post(
   '/notifications/:id/read',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
-    run(`UPDATE notifications SET is_read = 1 WHERE id = ? AND (user_id = ? OR user_id IS NULL)`, [Number(req.params.id), c.user.id]);
+    await run(`UPDATE notifications SET is_read = 1 WHERE id = ? AND (user_id = ? OR user_id IS NULL)`, [Number(req.params.id), c.user.id]);
     res.json({ ok: true });
   }),
 );
 router.post(
   '/notifications/read-all',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
-    run(`UPDATE notifications SET is_read = 1 WHERE user_id = ? OR user_id IS NULL`, [c.user.id]);
+    await run(`UPDATE notifications SET is_read = 1 WHERE user_id = ? OR user_id IS NULL`, [c.user.id]);
     res.json({ ok: true });
   }),
 );
@@ -108,15 +108,15 @@ router.post(
 // --- Company settings -------------------------------------------------------
 router.get(
   '/settings',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
     if (!can(c.user.accountType, c.perms, 'settings.view')) throw new HttpError(403, 'forbidden', 'Accès refusé');
-    res.json(get(`SELECT * FROM company_settings WHERE id = 1`) ?? {});
+    res.json((await get(`SELECT * FROM company_settings WHERE id = 1`)) ?? {});
   }),
 );
 router.put(
   '/settings',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
     if (!can(c.user.accountType, c.perms, 'settings.update')) throw new HttpError(403, 'forbidden', 'Accès refusé');
     const body = validate(
@@ -133,9 +133,9 @@ router.put(
     );
     const keys = Object.keys(body);
     if (keys.length) {
-      run(`UPDATE company_settings SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = 1`, keys.map((k) => (body as Record<string, unknown>)[k]));
+      await run(`UPDATE company_settings SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = 1`, keys.map((k) => (body as Record<string, unknown>)[k]));
     }
-    res.json(get(`SELECT * FROM company_settings WHERE id = 1`) ?? {});
+    res.json((await get(`SELECT * FROM company_settings WHERE id = 1`)) ?? {});
   }),
 );
 

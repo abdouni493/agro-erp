@@ -4,18 +4,18 @@ import { get, run } from '../db/connection.js';
 import { config } from '../config.js';
 import type { SessionUser } from '../../../shared/types.js';
 
-export function createSession(userId: number, userAgent?: string, ip?: string): string {
+export async function createSession(userId: number, userAgent?: string, ip?: string): Promise<string> {
   const id = nanoid(40);
   const expires = new Date(Date.now() + config.sessionTtlDays * 86400_000).toISOString();
-  run(
+  await run(
     `INSERT INTO sessions (id, user_id, expires_at, user_agent, ip) VALUES (?,?,?,?,?)`,
     [id, userId, expires, userAgent ?? null, ip ?? null],
   );
   return id;
 }
 
-export function destroySession(sessionId: string): void {
-  run(`DELETE FROM sessions WHERE id = ?`, [sessionId]);
+export async function destroySession(sessionId: string): Promise<void> {
+  await run(`DELETE FROM sessions WHERE id = ?`, [sessionId]);
 }
 
 export function setSessionCookie(res: Response, sessionId: string): void {
@@ -47,22 +47,22 @@ interface UserRow {
 }
 
 /** Load the authenticated user for a session id, or null if invalid/expired. */
-export function userForSession(sessionId: string): SessionUser | null {
-  const session = get<{ user_id: number; expires_at: string }>(
+export async function userForSession(sessionId: string): Promise<SessionUser | null> {
+  const session = await get<{ user_id: number; expires_at: string }>(
     `SELECT user_id, expires_at FROM sessions WHERE id = ?`,
     [sessionId],
   );
   if (!session) return null;
   if (session.expires_at < new Date().toISOString()) {
-    destroySession(sessionId);
+    await destroySession(sessionId);
     return null;
   }
-  const u = get<UserRow>(`SELECT * FROM users WHERE id = ?`, [session.user_id]);
+  const u = await get<UserRow>(`SELECT * FROM users WHERE id = ?`, [session.user_id]);
   if (!u || !u.is_active) return null;
 
   let departmentId: number | null = null;
   if (u.employee_id) {
-    const emp = get<{ department_id: number | null }>(
+    const emp = await get<{ department_id: number | null }>(
       `SELECT department_id FROM employees WHERE id = ?`,
       [u.employee_id],
     );

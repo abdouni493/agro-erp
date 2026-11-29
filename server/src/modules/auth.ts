@@ -43,19 +43,19 @@ interface UserAuthRow {
   locked_until: string | null;
 }
 
-function enrich(user: SessionUser): SessionUser {
-  const perms = user.accountType === 'ADMIN' ? new Map() : resolvePermissions(user.id);
+async function enrich(user: SessionUser): Promise<SessionUser> {
+  const perms = user.accountType === 'ADMIN' ? new Map() : await resolvePermissions(user.id);
   return { ...user, permissions: permissionKeys(user.accountType, perms) };
 }
 
 router.post(
   '/login',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const ip = req.ip ?? 'unknown';
     if (rateLimited(ip)) throw new HttpError(429, 'rate_limited', 'Trop de tentatives, réessayez plus tard.');
 
     const { email, password } = validate(loginSchema, req.body);
-    const u = get<UserAuthRow>(`SELECT id, email, password_hash, is_active, failed_logins, locked_until FROM users WHERE email = ?`, [
+    const u = await get<UserAuthRow>(`SELECT id, email, password_hash, is_active, failed_logins, locked_until FROM users WHERE email = ?`, [
       email.toLowerCase(),
     ]);
 
@@ -69,25 +69,25 @@ router.post(
     if (!verifyPassword(password, u.password_hash)) {
       const failures = u.failed_logins + 1;
       const lockUntil = failures >= MAX_USER_FAILURES ? new Date(Date.now() + 15 * 60_000).toISOString() : null;
-      run(`UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?`, [failures, lockUntil, u.id]);
-      audit({ actorId: u.id, action: 'login_failed', module: 'auth', entity: 'user', entityId: u.id, summary: 'Échec de connexion' });
+      await run(`UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?`, [failures, lockUntil, u.id]);
+      await audit({ actorId: u.id, action: 'login_failed', module: 'auth', entity: 'user', entityId: u.id, summary: 'Échec de connexion' });
       throw invalid();
     }
 
-    run(`UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = datetime('now') WHERE id = ?`, [u.id]);
-    const sid = createSession(u.id, req.headers['user-agent'], ip);
+    await run(`UPDATE users SET failed_logins = 0, locked_until = NULL, last_login_at = datetime('now') WHERE id = ?`, [u.id]);
+    const sid = await createSession(u.id, req.headers['user-agent'], ip);
     setSessionCookie(res, sid);
-    const user = userForSession(sid);
+    const user = await userForSession(sid);
     if (!user) throw invalid();
-    audit({ actorId: u.id, actorName: user.fullName, action: 'login', module: 'auth', entity: 'user', entityId: u.id, summary: 'Connexion réussie' });
-    res.json({ user: enrich(user) });
+    await audit({ actorId: u.id, actorName: user.fullName, action: 'login', module: 'auth', entity: 'user', entityId: u.id, summary: 'Connexion réussie' });
+    res.json({ user: await enrich(user) });
   }),
 );
 
 router.post(
   '/logout',
-  asyncHandler((req, res) => {
-    if (req.sessionId) destroySession(req.sessionId);
+  asyncHandler(async (req, res) => {
+    if (req.sessionId) await destroySession(req.sessionId);
     clearSessionCookie(res);
     res.json({ ok: true });
   }),
@@ -95,12 +95,12 @@ router.post(
 
 router.get(
   '/me',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     if (!req.user) {
       res.json({ user: null });
       return;
     }
-    res.json({ user: enrich(req.user) });
+    res.json({ user: await enrich(req.user) });
   }),
 );
 
@@ -111,7 +111,7 @@ const prefsSchema = z.object({
 });
 router.patch(
   '/preferences',
-  asyncHandler((req, res) => {
+  asyncHandler(async (req, res) => {
     const c = ctx(req);
     const data = validate(prefsSchema, req.body);
     const sets: string[] = [];
@@ -125,10 +125,10 @@ router.patch(
       params.push(data.theme);
     }
     if (sets.length) {
-      run(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`, [...params, c.user.id]);
+      await run(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`, [...params, c.user.id]);
     }
-    const user = userForSession(req.sessionId!);
-    res.json({ user: user ? enrich(user) : null });
+    const user = await userForSession(req.sessionId!);
+    res.json({ user: user ? await enrich(user) : null });
   }),
 );
 

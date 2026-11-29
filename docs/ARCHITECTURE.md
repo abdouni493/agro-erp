@@ -5,12 +5,13 @@
 The master spec *suggests* Next.js + PostgreSQL + Prisma but explicitly allows an alternative stack
 "if justified and documented". We chose:
 
-- **`node:sqlite` (Node 22 builtin)** instead of PostgreSQL+Prisma for the demo database.
-  Rationale: it needs **no native compilation and no engine download**, so the demo runs reliably
-  in any Node 22 environment with `npm install && npm run dev`. The data model is written in portable
-  SQL and avoids SQLite-only features; migrating to PostgreSQL is a connection-layer change
-  (replace `connection.ts`, swap `datetime('now')`/`AUTOINCREMENT` idioms). Money is stored as
-  integer centimes, so there is no decimal-type portability issue.
+- **libSQL (SQLite-compatible)** instead of PostgreSQL+Prisma. A local file in development; **Turso**
+  (hosted libSQL over HTTP) in serverless/production. Rationale: SQLite dialect keeps the SQL simple,
+  needs no native compilation locally, and — unlike an on-disk SQLite file — Turso works from serverless
+  functions (Vercel). The data layer is **async**; `transaction()` uses `AsyncLocalStorage` so every
+  `get/all/run` inside a callback runs on the same libSQL write-transaction without threading a handle.
+  Money is integer centimes, so there is no decimal-type portability issue. (An earlier iteration used
+  Node 22's synchronous `node:sqlite`; it was converted to async libSQL to enable serverless deploy.)
 - **Express + React (Vite)** instead of Next.js. Rationale: a clear client/server boundary makes the
   **server-side permission enforcement** explicit and independently testable (the API is the only way
   to touch data), and iteration/build is fast. All the spec's non-negotiables are satisfied: real DB,

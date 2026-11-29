@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config.js';
-import { getDb, scalar } from './db/connection.js';
+import { getClient, scalar } from './db/connection.js';
 import { migrate } from './db/migrate.js';
 import { seed } from './db/seed.js';
 import { attachUser, HttpError } from './http/context.js';
@@ -18,16 +18,16 @@ import miscRouter from './modules/misc.js';
 import portalsRouter from './modules/portals.js';
 import { resourceRouters } from './modules/resources.js';
 
-function bootstrapDatabase(): void {
-  getDb();
-  migrate();
+export async function bootstrapDatabase(): Promise<void> {
+  getClient();
+  await migrate();
   // Auto-seed an empty demo database so `npm run dev` works out of the box.
   if (config.demoMode) {
-    const users = scalar<number>(`SELECT COUNT(*) FROM users`) ?? 0;
+    const users = (await scalar<number>(`SELECT COUNT(*) FROM users`)) ?? 0;
     if (users === 0) {
       // eslint-disable-next-line no-console
       console.log('• Empty demo database detected — seeding…');
-      seed();
+      await seed();
     }
   }
 }
@@ -40,7 +40,9 @@ export function createApp(): express.Express {
 
   // Health check (no secrets leaked).
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', demoMode: config.demoMode, ledgerBalanced: ledgerIsBalanced(), time: new Date().toISOString() });
+    void ledgerIsBalanced()
+      .then((balanced) => res.json({ status: 'ok', demoMode: config.demoMode, ledgerBalanced: balanced, time: new Date().toISOString() }))
+      .catch(() => res.json({ status: 'ok', demoMode: config.demoMode, ledgerBalanced: null, time: new Date().toISOString() }));
   });
 
   app.use('/api/auth', authRouter);
@@ -87,7 +89,7 @@ export function createApp(): express.Express {
 
 // Start only when run directly (tests import createApp without listening).
 if (import.meta.url === `file://${process.argv[1]}`) {
-  bootstrapDatabase();
+  await bootstrapDatabase();
   const app = createApp();
   app.listen(config.port, () => {
     // eslint-disable-next-line no-console

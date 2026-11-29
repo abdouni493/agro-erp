@@ -2,14 +2,14 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { freshDb, seedAccounts } from './helpers.js';
 import { postTransaction, reverseTransaction, accountBalanceByCode, ledgerIsBalanced } from '../server/src/domain/ledger.js';
 
-beforeAll(() => {
-  freshDb();
-  seedAccounts();
+beforeAll(async () => {
+  await freshDb();
+  await seedAccounts();
 });
 
 describe('double-entry ledger', () => {
-  it('rejects an unbalanced transaction', () => {
-    expect(() =>
+  it('rejects an unbalanced transaction', async () => {
+    await expect(
       postTransaction({
         origin: 'test',
         postingDate: '2026-01-01',
@@ -18,15 +18,15 @@ describe('double-entry ledger', () => {
           { accountCode: 'SALES_INCOME', creditMinor: 900 },
         ],
       }),
-    ).toThrow(/Unbalanced/);
+    ).rejects.toThrow(/Unbalanced/);
   });
 
-  it('rejects a zero-amount transaction', () => {
-    expect(() => postTransaction({ origin: 'test', postingDate: '2026-01-01', lines: [] })).toThrow(/zero amount/);
+  it('rejects a zero-amount transaction', async () => {
+    await expect(postTransaction({ origin: 'test', postingDate: '2026-01-01', lines: [] })).rejects.toThrow(/zero amount/);
   });
 
-  it('posts a balanced transaction and derives balances', () => {
-    postTransaction({
+  it('posts a balanced transaction and derives balances', async () => {
+    await postTransaction({
       origin: 'invoice',
       postingDate: '2026-01-02',
       lines: [
@@ -35,23 +35,23 @@ describe('double-entry ledger', () => {
         { accountCode: 'OPENING_EQUITY', creditMinor: 19000 },
       ],
     });
-    expect(accountBalanceByCode('AR')).toBe(119000);
-    expect(accountBalanceByCode('SALES_INCOME')).toBe(100000); // income shown positive
-    expect(ledgerIsBalanced()).toBe(true);
+    expect(await accountBalanceByCode('AR')).toBe(119000);
+    expect(await accountBalanceByCode('SALES_INCOME')).toBe(100000);
+    expect(await ledgerIsBalanced()).toBe(true);
   });
 
-  it('is idempotent on a repeated idempotency key', () => {
+  it('is idempotent on a repeated idempotency key', async () => {
     const key = 'unique-123';
-    const a = postTransaction({ origin: 'test', postingDate: '2026-01-03', idempotencyKey: key, lines: [{ accountCode: 'AR', debitMinor: 500 }, { accountCode: 'SALES_INCOME', creditMinor: 500 }] });
-    const b = postTransaction({ origin: 'test', postingDate: '2026-01-03', idempotencyKey: key, lines: [{ accountCode: 'AR', debitMinor: 500 }, { accountCode: 'SALES_INCOME', creditMinor: 500 }] });
-    expect(a).toBe(b); // same transaction returned, not double-posted
+    const a = await postTransaction({ origin: 'test', postingDate: '2026-01-03', idempotencyKey: key, lines: [{ accountCode: 'AR', debitMinor: 500 }, { accountCode: 'SALES_INCOME', creditMinor: 500 }] });
+    const b = await postTransaction({ origin: 'test', postingDate: '2026-01-03', idempotencyKey: key, lines: [{ accountCode: 'AR', debitMinor: 500 }, { accountCode: 'SALES_INCOME', creditMinor: 500 }] });
+    expect(a).toBe(b);
   });
 
-  it('reverses a transaction while preserving the original and staying balanced', () => {
-    const tx = postTransaction({ origin: 'cash', postingDate: '2026-01-04', lines: [{ accountCode: 'OPERATING_EXPENSE', debitMinor: 7000 }, { accountCode: 'AP', creditMinor: 7000 }] });
-    const before = accountBalanceByCode('OPERATING_EXPENSE');
-    reverseTransaction(tx, null, 'erreur de saisie');
-    expect(accountBalanceByCode('OPERATING_EXPENSE')).toBe(before - 7000); // net cancelled
-    expect(ledgerIsBalanced()).toBe(true);
+  it('reverses a transaction while preserving the original and staying balanced', async () => {
+    const tx = await postTransaction({ origin: 'cash', postingDate: '2026-01-04', lines: [{ accountCode: 'OPERATING_EXPENSE', debitMinor: 7000 }, { accountCode: 'AP', creditMinor: 7000 }] });
+    const before = await accountBalanceByCode('OPERATING_EXPENSE');
+    await reverseTransaction(tx, null, 'erreur de saisie');
+    expect(await accountBalanceByCode('OPERATING_EXPENSE')).toBe(before - 7000);
+    expect(await ledgerIsBalanced()).toBe(true);
   });
 });

@@ -27,8 +27,8 @@ interface UserPermissionRow {
  *  - Expired allow rows (expires_at in the past) are ignored.
  * ADMIN accounts bypass this map (full access) — see `can()`.
  */
-export function resolvePermissions(userId: number): PermissionMap {
-  const rows = all<UserPermissionRow>(
+export async function resolvePermissions(userId: number): Promise<PermissionMap> {
+  const rows = await all<UserPermissionRow>(
     `SELECT perm_key, scope, effect, threshold_minor, expires_at
      FROM user_permissions WHERE user_id = ?`,
     [userId],
