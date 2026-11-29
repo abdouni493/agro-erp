@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===========================================================================
+   Semantic design tokens. Values are "R G B" triplets so Tailwind's
+   rgb(var(--token) / <alpha>) can apply opacity. Dark theme overrides via
+   [data-theme="dark"]. See docs/DESIGN_SYSTEM.md.
+   =========================================================================== */
+:root {
+  --c-background: 245 247 248;
+  --c-surface: 255 255 255;
+  --c-surface-subtle: 238 242 244;
+  --c-text: 23 37 51;
+  --c-text-muted: 82 100 119;
+  --c-border: 221 229 233;
+  --c-primary: 23 106 81;
+  --c-primary-strong: 16 81 62;
+  --c-primary-foreground: 255 255 255;
+  --c-sidebar: 23 42 50;
+  --c-sidebar-foreground: 222 232 230;
+  --c-sidebar-muted: 139 162 156;
+  --c-accent-earth: 168 111 56;
+  --c-info: 36 94 166;
+  --c-success: 23 106 81;
+  --c-warning: 137 82 11;
+  --c-danger: 180 35 24;
+  --c-ring: 23 106 81;
+
+  --chart-1: 23 106 81;
+  --chart-2: 36 94 166;
+  --chart-3: 168 111 56;
+  --chart-4: 137 82 11;
+  --chart-5: 120 92 170;
+  --chart-6: 20 142 132;
+}
+
+[data-theme='dark'] {
+  --c-background: 17 24 39;
+  --c-surface: 27 38 53;
+  --c-surface-subtle: 36 50 68;
+  --c-text: 241 245 249;
+  --c-text-muted: 180 192 206;
+  --c-border: 53 67 86;
+  --c-primary: 83 211 163;
+  --c-primary-strong: 121 227 185;
+  --c-primary-foreground: 11 26 20;
+  --c-sidebar: 16 28 39;
+  --c-sidebar-foreground: 222 232 230;
+  --c-sidebar-muted: 140 160 170;
+  --c-accent-earth: 226 178 123;
+  --c-info: 128 180 255;
+  --c-success: 117 215 170;
+  --c-warning: 244 195 106;
+  --c-danger: 255 154 146;
+  --c-ring: 83 211 163;
+
+  --chart-1: 83 211 163;
+  --chart-2: 128 180 255;
+  --chart-3: 226 178 123;
+  --chart-4: 244 195 106;
+  --chart-5: 183 162 240;
+  --chart-6: 94 214 203;
+}
+
+@layer base {
+  * {
+    border-color: rgb(var(--c-border));
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: rgb(var(--c-background));
+    color: rgb(var(--c-text));
+    font-family: theme('fontFamily.sans');
+    font-feature-settings: 'cv05', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+  html[dir='rtl'] body {
+    font-family: theme('fontFamily.arabic');
+  }
+  /* Tabular numerals for all money / quantity contexts. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-ring));
+    outline-offset: 2px;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--c-border));
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-border bg-surface;
+  }
+  .input-base {
+    @apply w-full rounded-control border border-border bg-surface px-3 py-2 text-sm text-text transition-colors duration-fast placeholder:text-text-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/30;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-control px-3.5 py-2 text-sm font-medium transition-all duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-primary-foreground hover:bg-primary-strong;
+  }
+  .btn-secondary {
+    @apply btn border border-border bg-surface text-text hover:bg-surface-subtle;
+  }
+  .btn-ghost {
+    @apply btn text-text-muted hover:bg-surface-subtle hover:text-text;
+  }
+  .btn-danger {
+    @apply btn bg-danger text-white hover:opacity-90;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideInR {
+  from { transform: translateX(16px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideInL {
+  from { transform: translateX(-16px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideInUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Honour reduced-motion: neutralise non-essential animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

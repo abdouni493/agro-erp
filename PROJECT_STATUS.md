@@ -1,0 +1,102 @@
+# PROJECT STATUS — AGRO ERP
+
+Honest state of every requested area. Status: **Implemented** (UI+API+DB+authz+validation),
+**Tested** (automated test), **Partial** (works but narrower than spec), **Scaffolded** (registry/data
+model present, dedicated UI pending), **Not started**. A completed demo is **not** production readiness.
+
+_Last updated: this build session. Verified via `npm run typecheck`, `npm run build`, `npm test` (23/23),
+`npm run db:reset`, server boot + API checks, and Playwright screenshots (FR/AR, light/dark)._
+
+## Foundation (Phase 1)
+| Area | Status | Where |
+|---|---|---|
+| Auth: login/logout, hashed passwords, sessions, lockout, rate-limit | **Implemented** | `server/src/modules/auth.ts`, `auth/` |
+| 4 account types (ADMIN/WORKER/FARMER/CLIENT) | **Implemented** | `users.account_type`, routing in `client/src/App.tsx` |
+| Permission registry + server enforcement + scopes + field redaction | **Implemented/Tested** | `shared/permissions.ts`, `server/src/permissions/`, `http/crud.ts`, `tests/permissions.test.ts` |
+| FR default + AR full RTL shell, light/dark themes | **Implemented** | `client/src/i18n`, `theme/`, `layout/` |
+| DB, schema, migrate, deterministic seed | **Implemented** | `server/src/db/*` |
+| Dashboard with real DB KPIs + charts + control center | **Implemented** | `modules/dashboard.ts`, `pages/Dashboard.tsx` |
+
+## Core admin (Phase 2)
+| Module | Status | Notes |
+|---|---|---|
+| Departments, Farmers, Farms, Parcels, Clients, Suppliers, Partners | **Implemented** | Full CRUD + scope; `resources.ts` + `config.tsx` |
+| Farmer dossier (tabs: farms/contracts/projects/visits/offers/production) | **Implemented** | `pages/FarmerDetail.tsx`, `/api/farmer-dossier/:id` |
+| Employees + **permission matrix editor** + account creation + password reset | **Implemented** | `modules/employees.ts`, `pages/EmployeePermissions.tsx` |
+| Service requests / complaints | **Implemented (requests)** | complaints: data model + seed; list UI via requests pattern |
+| Audit log (view/search) | **Implemented** | `modules/misc.ts`, `pages/Misc.tsx` |
+
+## Operations (Phase 3)
+| Module | Status | Notes |
+|---|---|---|
+| Visits, Studies, Contracts, Projects, Tasks, Interventions | **Implemented** | Full CRUD + scope + status filters |
+| Quotations (+items), consultations | **Partial** | Quotation header CRUD + seeded items; line-item editor UI pending |
+| Approval center, PDF generation | **Not started** | Approval keys exist; no dedicated approval queue UI or PDF yet |
+
+## Agriculture (Phase 4)
+| Module | Status |
+|---|---|
+| Production cycles (crops), Harvests | **Implemented** (CRUD) |
+| Irrigation, Livestock, Poultry | **Scaffolded** (registry + nav; dedicated UI pending) |
+
+## Commercial (Phase 5)
+| Module | Status | Notes |
+|---|---|---|
+| Catalog/products, Farmer offers, Customer demands | **Implemented** | CRUD |
+| Matching workspace, Orders (line items + allocations UI), Returns | **Scaffolded/Partial** | Allocations/agency flow exist in DB + seed + settlement; interactive order builder & matching UI pending |
+
+## Procurement / stock / logistics (Phase 6)
+| Module | Status |
+|---|---|
+| Warehouses, Inventory items, Equipment, Vehicles, Drivers, Deliveries | **Implemented** (CRUD) |
+| Purchase orders, stock movements, reservations UI | **Scaffolded** (DB + seed; transactional stock ops & PO workflow UI pending) |
+
+## Finance (Phase 7) — highest priority
+| Area | Status | Where |
+|---|---|---|
+| Double-entry ledger (balanced, derived balances, reversal) | **Implemented/Tested** | `domain/ledger.ts`, `tests/ledger.test.ts` |
+| Caisse: opening, receipt, expense (overdraft block), journal + running balance | **Implemented** | `domain/cash.ts`, `modules/finance.ts`, `pages/finance/*` |
+| Internal transfers (treasury-neutral, idempotent) | **Implemented/Tested** | `tests/transfer.test.ts` |
+| Bank accounts (book vs statement balance) | **Implemented** | `pages/finance/Bank.tsx` |
+| Invoices / payments / allocations | **Partial** | Seeded & posted to ledger (AR); read-only UI list. Interactive invoice creation UI pending |
+| Farmer commissions & settlements (agency vs resale) | **Implemented/Tested** | `domain/settlement.ts`, `tests/settlement.test.ts`, `pages/finance/Settlements.tsx` |
+| Expenses, Budgets | **Partial** | Read-only lists + seed |
+| Bank reconciliation / CSV import / checks | **Scaffolded** | Tables + duplicate-hash column; import UI pending |
+| Finance overview (treasury, flows, as-of) | **Implemented** | `pages/finance/FinanceOverview.tsx` |
+
+## Portals (Phase 8)
+| Portal | Status |
+|---|---|
+| Worker portal | **Partial** — workers use the admin shell filtered by permissions (sidebar/actions hidden by grant). Dedicated "Mes …" portal layout not separate. |
+| Farmer portal (overview, farms, contracts, projects, visits, production, offers, settlements) | **Implemented** — owner-scoped, `pages/portals/Portal.tsx` |
+| Client portal (overview, catalog, orders, demands, invoices) | **Implemented** — owner-scoped |
+
+## Reporting / admin (Phase 9)
+| Area | Status |
+|---|---|
+| Report builder (type + date period + preview + CSV export, injection-safe) | **Implemented** — `modules/reports.ts`, `pages/Reports.tsx` |
+| PDF / XLSX export | **Not started** — CSV only |
+| Settings (company) | **Implemented** |
+| Notifications | **Implemented** (in-app) |
+| Control center, Calendar, Documents, Templates, Users admin | **Scaffolded** — nav + permission keys; dedicated pages route to an explicit "en développement" placeholder |
+
+## QA / polish (Phase 10)
+| Area | Status |
+|---|---|
+| Typecheck, build, seed | **Pass** |
+| Unit/integration tests (finance, permissions) | **Pass (23)** |
+| Playwright screenshots FR/AR light/dark | **Done** (0 console errors) |
+| E2E assertions, accessibility audit, security fuzzing | **Not started** |
+
+## Simulated / not real (by design)
+Demo credentials (disabled in production), demo seed data (fictional), no real emails/SMS/WhatsApp,
+no real bank API or certified e-signature, demo GPS/coordinates illustrative.
+
+## Exact next tasks (resume here)
+1. Interactive **order builder + matching workspace** (line items → farmer allocations → reserve → confirm),
+   wiring the existing `farmer_allocations`/settlement domain to a UI.
+2. **Invoice creation UI** + payment allocation UI (posting already modelled).
+3. **PDF export** (invoices, contracts, caisse closure, reports) with Arabic shaping; **XLSX** reports.
+4. Dedicated pages for scaffolded modules: control center, calendar, documents, templates, users,
+   purchase-order workflow, stock movement operations, irrigation/livestock/poultry, bank reconciliation import.
+5. Playwright **E2E assertions** and an accessibility pass.
