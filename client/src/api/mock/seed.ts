@@ -274,9 +274,102 @@ export const settlements: Row[] = [
 ];
 
 export const orders: Row[] = [
-  { id: 1, reference: 'CMD-0001', client_id: 2, total_minor: 1_140_000_00, status: 'livree' },
-  { id: 2, reference: 'CMD-0002', client_id: 3, total_minor: 2_600_000_00, status: 'en_preparation' },
-  { id: 3, reference: 'CMD-0003', client_id: 1, total_minor: 320_000_00, status: 'confirmee' },
+  { id: 1, reference: 'CMD-0001', client_id: 2, client_name: 'Marché de gros Semmar', product: 'Pommes de terre Spunta', quantity: 38000, unit: 'kg', order_date: '2026-11-08', delivery_date: '2026-11-28', total_minor: 1_140_000_00, status: 'livree' },
+  { id: 2, reference: 'CMD-0002', client_id: 3, client_name: 'Conserverie Soummam', product: 'Tomates industrielles', quantity: 65000, unit: 'kg', order_date: '2026-11-12', delivery_date: '2026-12-04', total_minor: 2_600_000_00, status: 'en_preparation' },
+  { id: 3, reference: 'CMD-0003', client_id: 1, client_name: 'Supérette El Djenina', product: 'Œufs de consommation', quantity: 800, unit: 'plateau', order_date: '2026-11-20', delivery_date: '2026-12-02', total_minor: 320_000_00, status: 'confirmee' },
+];
+
+// ---------------------------------------------------------------------------
+// Operations: consultations & quotations (service lifecycle)
+// ---------------------------------------------------------------------------
+
+export const consultations: Row[] = [
+  { id: 1, reference: 'CONS-0001', subject: 'Diagnostic irrigation goutte-à-goutte', counterparty: 'Mohamed Saïdi', counterparty_type: 'agriculteur', scheduled_at: '2026-12-03', responsible_id: 3, department_id: 2, notes: 'Baisse de rendement tomate sous serre.', status: 'planifie' },
+  { id: 2, reference: 'CONS-0002', subject: 'Étude de faisabilité verger agrumes', counterparty: 'Fatima Benmansour', counterparty_type: 'agriculteur', scheduled_at: '2026-11-27', responsible_id: 3, department_id: 2, notes: 'Extension de 2 ha.', status: 'termine' },
+  { id: 3, reference: 'CONS-0003', subject: 'Besoin aliment volaille', counterparty: 'Djamila Khelifi', counterparty_type: 'agriculteur', scheduled_at: '2026-12-06', responsible_id: 3, department_id: 4, notes: '', status: 'planifie' },
+];
+
+export const quotations: Row[] = [
+  { id: 1, reference: 'DEV-0001', counterparty: 'Conserverie Soummam', object: 'Fourniture tomates industrielles', subtotal_minor: 2_600_000_00, tax_rate: 0, total_minor: 2_600_000_00, validity_date: '2026-12-20', responsible_id: 4, status: 'accepte' },
+  { id: 2, reference: 'DEV-0002', counterparty: 'Restaurant Le Jardin', object: 'Panier maraîcher hebdomadaire', subtotal_minor: 180_000_00, tax_rate: 0.09, total_minor: 196_200_00, validity_date: '2026-12-10', responsible_id: 4, status: 'envoye' },
+  { id: 3, reference: 'DEV-0003', counterparty: 'Supérette El Djenina', object: 'Œufs de consommation', subtotal_minor: 320_000_00, tax_rate: 0, total_minor: 320_000_00, validity_date: '2026-12-05', responsible_id: 4, status: 'brouillon' },
+];
+
+// ---------------------------------------------------------------------------
+// Production: irrigation, livestock, poultry
+// ---------------------------------------------------------------------------
+
+export const irrigation: Row[] = [
+  { id: 1, reference: 'IRR-0001', farm_id: 1, farm_name: 'Ferme El Baraka', system: 'Goutte-à-goutte', water_source: 'Forage', area_m2: 36000, schedule: 'Quotidien 06:00', water_use_m3: 1800, maintenance_due: '2026-12-15', status: 'actif' },
+  { id: 2, reference: 'IRR-0002', farm_id: 2, farm_name: 'Domaine Ennour', system: 'Aspersion', water_source: 'Barrage', area_m2: 60000, schedule: '3×/semaine', water_use_m3: 4200, maintenance_due: '2026-12-02', status: 'maintenance' },
+  { id: 3, reference: 'IRR-0003', farm_id: 4, farm_name: 'Palmeraie Métlili', system: 'Submersion', water_source: 'Forage profond', area_m2: 72000, schedule: 'Bimensuel', water_use_m3: 9000, maintenance_due: '2027-01-10', status: 'actif' },
+];
+
+export const livestock: Row[] = [
+  { id: 1, reference: 'ELV-0001', farm_id: 2, farm_name: 'Domaine Ennour', species: 'Bovin', breed: 'Montbéliarde', head_count: 24, births: 3, deaths: 1, feed_cost_minor: 420_000_00, status: 'actif' },
+  { id: 2, reference: 'ELV-0002', farm_id: 3, farm_name: 'Ferme Les Hauts Plateaux', species: 'Ovin', breed: 'Ouled Djellal', head_count: 180, births: 22, deaths: 4, feed_cost_minor: 650_000_00, status: 'actif' },
+];
+
+export const poultry: Row[] = [
+  { id: 1, reference: 'AVI-0001', farm_id: 1, farm_name: 'Ferme El Baraka', batch: 'Lot poulet chair A', initial_count: 5000, current_count: 4820, mortality: 180, feed_consumed_kg: 9200, avg_weight_g: 1850, status: 'en_cours' },
+  { id: 2, reference: 'AVI-0002', farm_id: 1, farm_name: 'Ferme El Baraka', batch: 'Lot pondeuses B', initial_count: 3000, current_count: 2960, mortality: 40, eggs_per_day: 2650, avg_weight_g: 1600, status: 'en_cours' },
+];
+
+// ---------------------------------------------------------------------------
+// Commercial: sales & returns; Purchasing
+// ---------------------------------------------------------------------------
+
+export const sales: Row[] = [
+  { id: 1, reference: 'VNT-0001', type: 'vente', client_name: 'Marché de gros Semmar', order_ref: 'CMD-0001', sale_date: '2026-11-28', amount_minor: 1_140_000_00, status: 'livree' },
+  { id: 2, reference: 'VNT-0002', type: 'vente', client_name: 'Conserverie Soummam', order_ref: 'CMD-0002', sale_date: '2026-12-04', amount_minor: 1_000_000_00, status: 'partielle' },
+  { id: 3, reference: 'RET-0001', type: 'retour', client_name: 'Supérette El Djenina', order_ref: 'CMD-0003', sale_date: '2026-11-29', amount_minor: 18_000_00, status: 'accepte' },
+];
+
+export const purchases: Row[] = [
+  { id: 1, reference: 'ACH-0001', supplier_name: 'Agrifourniture DZ', object: 'Semences pomme de terre', amount_minor: 480_000_00, request_date: '2026-11-10', status: 'recu' },
+  { id: 2, reference: 'ACH-0002', supplier_name: 'Naftal', object: 'Carburant tracteurs', amount_minor: 120_000_00, request_date: '2026-11-18', status: 'approuve' },
+  { id: 3, reference: 'ACH-0003', supplier_name: 'Comptoir Avicole', object: 'Aliment démarrage volaille', amount_minor: 260_000_00, request_date: '2026-11-25', status: 'demande' },
+];
+
+// ---------------------------------------------------------------------------
+// HR: attendance/leave & payroll (salary = sensitive)
+// ---------------------------------------------------------------------------
+
+export const hr_attendance: Row[] = [
+  { id: 1, reference: 'PRE-0001', employee_id: 3, type: 'conge', start_date: '2026-12-08', end_date: '2026-12-12', days: 5, reason: 'Congé annuel', status: 'en_validation' },
+  { id: 2, reference: 'PRE-0002', employee_id: 4, type: 'presence', start_date: '2026-11-29', end_date: '2026-11-29', hours: 8, reason: '', status: 'approuve' },
+  { id: 3, reference: 'PRE-0003', employee_id: 5, type: 'absence', start_date: '2026-11-26', end_date: '2026-11-26', days: 1, reason: 'Maladie', status: 'approuve' },
+];
+
+export const hr_payroll: Row[] = [
+  { id: 1, reference: 'PAY-0001', employee_id: 3, period: '2026-11', gross_minor: 85_000_00, advance_minor: 20_000_00, net_minor: 65_000_00, status: 'valide' },
+  { id: 2, reference: 'PAY-0002', employee_id: 4, period: '2026-11', gross_minor: 72_000_00, advance_minor: 0, net_minor: 72_000_00, status: 'valide' },
+  { id: 3, reference: 'PAY-0003', employee_id: 5, period: '2026-11', gross_minor: 68_000_00, advance_minor: 10_000_00, net_minor: 58_000_00, status: 'brouillon' },
+];
+
+// ---------------------------------------------------------------------------
+// Administration: documents, templates, users
+// ---------------------------------------------------------------------------
+
+export const documents: Row[] = [
+  { id: 1, reference: 'DOC-0001', name: 'Contrat CT-0002 signé.pdf', category: 'Contrat', related: 'CT-0002', mime: 'application/pdf', size_kb: 420, uploaded_at: '2026-11-22', status: 'actif' },
+  { id: 2, reference: 'DOC-0002', name: 'Étude faisabilité verger.pdf', category: 'Étude', related: 'CONS-0002', mime: 'application/pdf', size_kb: 1180, uploaded_at: '2026-11-24', status: 'actif' },
+  { id: 3, reference: 'DOC-0003', name: 'Registre commerce agriculteur.jpg', category: 'Pièce', related: 'AGR-0001', mime: 'image/jpeg', size_kb: 760, uploaded_at: '2026-11-15', status: 'actif' },
+];
+
+export const templates: Row[] = [
+  { id: 1, reference: 'TPL-0001', name_fr: 'Contrat de culture', name_ar: 'عقد زراعة', type: 'contrat', version: 3, status: 'actif' },
+  { id: 2, reference: 'TPL-0002', name_fr: 'Devis commercial', name_ar: 'عرض سعر تجاري', type: 'devis', version: 2, status: 'actif' },
+  { id: 3, reference: 'TPL-0003', name_fr: 'Rapport de visite', name_ar: 'تقرير زيارة', type: 'visite', version: 1, status: 'brouillon' },
+  { id: 4, reference: 'TPL-0004', name_fr: 'Bon de livraison', name_ar: 'وصل تسليم', type: 'livraison', version: 2, status: 'actif' },
+];
+
+export const users: Row[] = [
+  { id: 1, reference: 'USR-0001', name: 'Administrateur', email: 'admin@agro.demo', account_type: 'ADMIN', role_template: '—', active: 1, last_login: '2026-11-30', status: 'actif' },
+  { id: 2, reference: 'USR-0002', name: 'Sofiane Belkacem', email: 'comptable@agro.demo', account_type: 'WORKER', role_template: 'Comptable', active: 1, last_login: '2026-11-29', status: 'actif' },
+  { id: 3, reference: 'USR-0003', name: 'Yacine Boumediene', email: 'ingenieur@agro.demo', account_type: 'WORKER', role_template: 'Ingénieur agronome', active: 1, last_login: '2026-11-28', status: 'actif' },
+  { id: 4, reference: 'USR-0004', name: 'Karim Haddad', email: 'caissier@agro.demo', account_type: 'WORKER', role_template: 'Caissier', active: 0, last_login: '2026-11-10', status: 'inactif' },
+  { id: 5, reference: 'USR-0005', name: 'Mohamed Saïdi', email: 'm.saidi@ferme.demo', account_type: 'FARMER', role_template: '—', active: 1, last_login: '2026-11-27', status: 'actif' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -313,6 +406,19 @@ export function buildStore(): Record<string, Row[]> {
     drivers: clone(drivers),
     deliveries: clone(deliveries),
     employees: clone(employees),
+    orders: clone(orders),
+    consultations: clone(consultations),
+    quotations: clone(quotations),
+    irrigation: clone(irrigation),
+    livestock: clone(livestock),
+    poultry: clone(poultry),
+    sales: clone(sales),
+    purchases: clone(purchases),
+    hr_attendance: clone(hr_attendance),
+    hr_payroll: clone(hr_payroll),
+    documents: clone(documents),
+    templates: clone(templates),
+    users: clone(users),
   };
 }
 

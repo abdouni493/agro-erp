@@ -426,6 +426,197 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       { name: 'transport_cost_minor', labelFr: 'Coût transport', labelAr: 'تكلفة النقل', type: 'money' },
     ],
   },
+
+  // --- Operations: consultations & quotations ---
+  consultations: {
+    module: 'consultations', labelFr: 'Consultations', labelAr: 'الاستشارات',
+    statusOptions: ['planifie', 'termine', 'annule'],
+    columns: [ref, { key: 'subject', labelFr: 'Objet', labelAr: 'الموضوع' }, { key: 'counterparty', labelFr: 'Tiers', labelAr: 'الطرف' }, { key: 'scheduled_at', labelFr: 'Date', labelAr: 'التاريخ' }, { key: 'responsible_id', labelFr: 'Responsable', labelAr: 'المسؤول', render: (r, h) => h.empName(r.responsible_id) }, status],
+    fields: [
+      { name: 'subject', labelFr: 'Objet', labelAr: 'الموضوع', type: 'text', required: true, colSpan: 2 },
+      { name: 'counterparty', labelFr: 'Tiers', labelAr: 'الطرف', type: 'text', required: true },
+      { name: 'counterparty_type', labelFr: 'Type de tiers', labelAr: 'نوع الطرف', type: 'select', options: [{ value: 'agriculteur', labelFr: 'Agriculteur', labelAr: 'فلاح' }, { value: 'client', labelFr: 'Client', labelAr: 'عميل' }] },
+      { name: 'scheduled_at', labelFr: 'Date du rendez-vous', labelAr: 'تاريخ الموعد', type: 'date' },
+      { name: 'department_id', labelFr: 'Département', labelAr: 'القسم', type: 'lookup', lookup: 'departments' },
+      { name: 'responsible_id', labelFr: 'Responsable', labelAr: 'المسؤول', type: 'lookup', lookup: 'employees' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['planifie', 'termine', 'annule'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+      { name: 'notes', labelFr: 'Notes', labelAr: 'ملاحظات', type: 'textarea', colSpan: 2 },
+    ],
+  },
+  quotations: {
+    module: 'quotations', labelFr: 'Devis', labelAr: 'عروض الأسعار',
+    statusOptions: ['brouillon', 'envoye', 'accepte', 'refuse', 'annule'],
+    columns: [ref, { key: 'counterparty', labelFr: 'Client', labelAr: 'العميل' }, { key: 'object', labelFr: 'Objet', labelAr: 'الموضوع' }, moneyCol('total_minor', 'Total TTC', 'الإجمالي'), { key: 'validity_date', labelFr: 'Validité', labelAr: 'الصلاحية' }, status],
+    fields: [
+      { name: 'counterparty', labelFr: 'Client', labelAr: 'العميل', type: 'text', required: true },
+      { name: 'object', labelFr: 'Objet', labelAr: 'الموضوع', type: 'text', required: true, colSpan: 2 },
+      { name: 'subtotal_minor', labelFr: 'Montant HT', labelAr: 'المبلغ دون ضريبة', type: 'money', required: true },
+      { name: 'total_minor', labelFr: 'Total TTC', labelAr: 'الإجمالي مع الضريبة', type: 'money' },
+      { name: 'validity_date', labelFr: 'Date de validité', labelAr: 'تاريخ الصلاحية', type: 'date' },
+      { name: 'responsible_id', labelFr: 'Responsable', labelAr: 'المسؤول', type: 'lookup', lookup: 'employees' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['brouillon', 'envoye', 'accepte', 'refuse', 'annule'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+
+  // --- Production: irrigation, livestock, poultry ---
+  irrigation: {
+    module: 'irrigation', labelFr: 'Irrigation', labelAr: 'الري',
+    statusOptions: ['actif', 'maintenance', 'inactif'],
+    columns: [ref, { key: 'farm_name', labelFr: 'Exploitation', labelAr: 'المستثمرة' }, { key: 'system', labelFr: 'Système', labelAr: 'النظام' }, { key: 'water_source', labelFr: 'Source', labelAr: 'المصدر' }, { key: 'water_use_m3', labelFr: 'Eau (m³)', labelAr: 'الماء', align: 'end', render: (r) => <span className="tnum">{Number(r.water_use_m3 ?? 0).toLocaleString()}</span> }, status],
+    fields: [
+      { name: 'farm_id', labelFr: 'Exploitation (ID)', labelAr: 'المستثمرة', type: 'number', required: true },
+      { name: 'farm_name', labelFr: "Nom de l'exploitation", labelAr: 'اسم المستثمرة', type: 'text' },
+      { name: 'system', labelFr: 'Système', labelAr: 'النظام', type: 'select', options: [{ value: 'Goutte-à-goutte', labelFr: 'Goutte-à-goutte', labelAr: 'تنقيط' }, { value: 'Aspersion', labelFr: 'Aspersion', labelAr: 'رش' }, { value: 'Submersion', labelFr: 'Submersion', labelAr: 'غمر' }, { value: 'Pivot', labelFr: 'Pivot', labelAr: 'محوري' }] },
+      { name: 'water_source', labelFr: "Source d'eau", labelAr: 'مصدر الماء', type: 'text' },
+      { name: 'area_m2', labelFr: 'Surface (m²)', labelAr: 'المساحة', type: 'number' },
+      { name: 'schedule', labelFr: 'Programme', labelAr: 'البرنامج', type: 'text' },
+      { name: 'water_use_m3', labelFr: 'Consommation (m³)', labelAr: 'الاستهلاك', type: 'number' },
+      { name: 'maintenance_due', labelFr: 'Maintenance prévue', labelAr: 'الصيانة المقررة', type: 'date' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['actif', 'maintenance', 'inactif'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+  livestock: {
+    module: 'livestock', labelFr: 'Élevage', labelAr: 'تربية الماشية',
+    statusOptions: ['actif', 'vendu', 'inactif'],
+    columns: [ref, { key: 'farm_name', labelFr: 'Exploitation', labelAr: 'المستثمرة' }, { key: 'species', labelFr: 'Espèce', labelAr: 'النوع' }, { key: 'breed', labelFr: 'Race', labelAr: 'السلالة' }, { key: 'head_count', labelFr: 'Effectif', labelAr: 'العدد', align: 'end', render: (r) => <span className="tnum">{Number(r.head_count ?? 0).toLocaleString()}</span> }, status],
+    fields: [
+      { name: 'farm_id', labelFr: 'Exploitation (ID)', labelAr: 'المستثمرة', type: 'number', required: true },
+      { name: 'farm_name', labelFr: "Nom de l'exploitation", labelAr: 'اسم المستثمرة', type: 'text' },
+      { name: 'species', labelFr: 'Espèce', labelAr: 'النوع', type: 'select', options: [{ value: 'Bovin', labelFr: 'Bovin', labelAr: 'أبقار' }, { value: 'Ovin', labelFr: 'Ovin', labelAr: 'أغنام' }, { value: 'Caprin', labelFr: 'Caprin', labelAr: 'ماعز' }, { value: 'Camelin', labelFr: 'Camelin', labelAr: 'إبل' }] },
+      { name: 'breed', labelFr: 'Race', labelAr: 'السلالة', type: 'text' },
+      { name: 'head_count', labelFr: 'Effectif', labelAr: 'العدد', type: 'number' },
+      { name: 'births', labelFr: 'Naissances', labelAr: 'الولادات', type: 'number' },
+      { name: 'deaths', labelFr: 'Mortalité', labelAr: 'النفوق', type: 'number' },
+      { name: 'feed_cost_minor', labelFr: 'Coût alimentation', labelAr: 'تكلفة التغذية', type: 'money' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['actif', 'vendu', 'inactif'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+  poultry: {
+    module: 'poultry', labelFr: 'Aviculture', labelAr: 'تربية الدواجن',
+    statusOptions: ['en_cours', 'termine', 'vendu'],
+    columns: [ref, { key: 'farm_name', labelFr: 'Exploitation', labelAr: 'المستثمرة' }, { key: 'batch', labelFr: 'Lot', labelAr: 'الدفعة' }, { key: 'current_count', labelFr: 'Effectif actuel', labelAr: 'العدد الحالي', align: 'end', render: (r) => <span className="tnum">{Number(r.current_count ?? 0).toLocaleString()}</span> }, { key: 'mortality', labelFr: 'Mortalité', labelAr: 'النفوق', align: 'end' }, status],
+    fields: [
+      { name: 'farm_id', labelFr: 'Exploitation (ID)', labelAr: 'المستثمرة', type: 'number', required: true },
+      { name: 'farm_name', labelFr: "Nom de l'exploitation", labelAr: 'اسم المستثمرة', type: 'text' },
+      { name: 'batch', labelFr: 'Lot', labelAr: 'الدفعة', type: 'text', required: true },
+      { name: 'initial_count', labelFr: 'Effectif initial', labelAr: 'العدد الأولي', type: 'number' },
+      { name: 'current_count', labelFr: 'Effectif actuel', labelAr: 'العدد الحالي', type: 'number' },
+      { name: 'mortality', labelFr: 'Mortalité', labelAr: 'النفوق', type: 'number' },
+      { name: 'feed_consumed_kg', labelFr: 'Aliment (kg)', labelAr: 'العلف', type: 'number' },
+      { name: 'avg_weight_g', labelFr: 'Poids moyen (g)', labelAr: 'الوزن المتوسط', type: 'number' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['en_cours', 'termine', 'vendu'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+
+  // --- Commercial: orders, sales ---
+  orders: {
+    module: 'orders', labelFr: 'Commandes clients', labelAr: 'طلبات العملاء',
+    statusOptions: ['brouillon', 'confirmee', 'en_preparation', 'livree', 'annulee'],
+    columns: [ref, { key: 'client_name', labelFr: 'Client', labelAr: 'العميل' }, { key: 'product', labelFr: 'Produit', labelAr: 'المنتج' }, { key: 'quantity', labelFr: 'Quantité', labelAr: 'الكمية', align: 'end', render: (r) => <span className="tnum">{Number(r.quantity ?? 0).toLocaleString()} {String(r.unit ?? '')}</span> }, moneyCol('total_minor', 'Total', 'الإجمالي'), status],
+    fields: [
+      { name: 'client_name', labelFr: 'Client', labelAr: 'العميل', type: 'text', required: true },
+      { name: 'product', labelFr: 'Produit', labelAr: 'المنتج', type: 'text', required: true },
+      { name: 'quantity', labelFr: 'Quantité', labelAr: 'الكمية', type: 'number' },
+      { name: 'unit', labelFr: 'Unité', labelAr: 'الوحدة', type: 'text' },
+      { name: 'order_date', labelFr: 'Date commande', labelAr: 'تاريخ الطلب', type: 'date' },
+      { name: 'delivery_date', labelFr: 'Date livraison', labelAr: 'تاريخ التسليم', type: 'date' },
+      { name: 'total_minor', labelFr: 'Total', labelAr: 'الإجمالي', type: 'money' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['brouillon', 'confirmee', 'en_preparation', 'livree', 'annulee'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+  sales: {
+    module: 'sales', labelFr: 'Ventes et retours', labelAr: 'المبيعات والمرتجعات',
+    statusOptions: ['livree', 'partielle', 'accepte', 'annulee'],
+    columns: [ref, { key: 'type', labelFr: 'Type', labelAr: 'النوع', render: (r) => <StatusBadge status={r.type as string} /> }, { key: 'client_name', labelFr: 'Client', labelAr: 'العميل' }, { key: 'order_ref', labelFr: 'Commande', labelAr: 'الطلب' }, { key: 'sale_date', labelFr: 'Date', labelAr: 'التاريخ' }, moneyCol('amount_minor', 'Montant', 'المبلغ'), status],
+    fields: [
+      { name: 'type', labelFr: 'Type', labelAr: 'النوع', type: 'select', required: true, options: [{ value: 'vente', labelFr: 'Vente', labelAr: 'بيع' }, { value: 'retour', labelFr: 'Retour', labelAr: 'إرجاع' }] },
+      { name: 'client_name', labelFr: 'Client', labelAr: 'العميل', type: 'text', required: true },
+      { name: 'order_ref', labelFr: 'Commande liée', labelAr: 'الطلب المرتبط', type: 'text' },
+      { name: 'sale_date', labelFr: 'Date', labelAr: 'التاريخ', type: 'date' },
+      { name: 'amount_minor', labelFr: 'Montant', labelAr: 'المبلغ', type: 'money', required: true },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['livree', 'partielle', 'accepte', 'annulee'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+
+  // --- Purchasing ---
+  purchases: {
+    module: 'purchases', labelFr: "Demandes d'achat et commandes", labelAr: 'طلبات الشراء والأوامر',
+    statusOptions: ['demande', 'approuve', 'commande', 'recu', 'annule'],
+    columns: [ref, { key: 'supplier_name', labelFr: 'Fournisseur', labelAr: 'المورد' }, { key: 'object', labelFr: 'Objet', labelAr: 'الموضوع' }, moneyCol('amount_minor', 'Montant', 'المبلغ'), { key: 'request_date', labelFr: 'Demandé le', labelAr: 'تاريخ الطلب' }, status],
+    fields: [
+      { name: 'supplier_name', labelFr: 'Fournisseur', labelAr: 'المورد', type: 'text', required: true },
+      { name: 'object', labelFr: 'Objet', labelAr: 'الموضوع', type: 'text', required: true, colSpan: 2 },
+      { name: 'amount_minor', labelFr: 'Montant', labelAr: 'المبلغ', type: 'money', required: true },
+      { name: 'request_date', labelFr: 'Date de demande', labelAr: 'تاريخ الطلب', type: 'date' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['demande', 'approuve', 'commande', 'recu', 'annule'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+
+  // --- HR: attendance & payroll ---
+  hr_attendance: {
+    module: 'hr_attendance', labelFr: 'Présences et congés', labelAr: 'الحضور والعطل',
+    statusOptions: ['en_validation', 'approuve', 'refuse'],
+    columns: [ref, { key: 'employee_id', labelFr: 'Employé', labelAr: 'الموظف', render: (r, h) => h.empName(r.employee_id) }, { key: 'type', labelFr: 'Type', labelAr: 'النوع', render: (r) => <StatusBadge status={r.type as string} /> }, { key: 'start_date', labelFr: 'Début', labelAr: 'البداية' }, { key: 'end_date', labelFr: 'Fin', labelAr: 'النهاية' }, status],
+    fields: [
+      { name: 'employee_id', labelFr: 'Employé', labelAr: 'الموظف', type: 'lookup', lookup: 'employees', required: true },
+      { name: 'type', labelFr: 'Type', labelAr: 'النوع', type: 'select', required: true, options: [{ value: 'presence', labelFr: 'Présence', labelAr: 'حضور' }, { value: 'conge', labelFr: 'Congé', labelAr: 'عطلة' }, { value: 'absence', labelFr: 'Absence', labelAr: 'غياب' }] },
+      { name: 'start_date', labelFr: 'Date de début', labelAr: 'تاريخ البداية', type: 'date' },
+      { name: 'end_date', labelFr: 'Date de fin', labelAr: 'تاريخ النهاية', type: 'date' },
+      { name: 'days', labelFr: 'Jours', labelAr: 'الأيام', type: 'number' },
+      { name: 'reason', labelFr: 'Motif', labelAr: 'السبب', type: 'text', colSpan: 2 },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['en_validation', 'approuve', 'refuse'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+  hr_payroll: {
+    module: 'hr_payroll', labelFr: 'Salaires et avances', labelAr: 'الرواتب والسلف',
+    statusOptions: ['brouillon', 'valide', 'paye'],
+    columns: [ref, { key: 'employee_id', labelFr: 'Employé', labelAr: 'الموظف', render: (r, h) => h.empName(r.employee_id) }, { key: 'period', labelFr: 'Période', labelAr: 'الفترة' }, moneyCol('gross_minor', 'Brut', 'الإجمالي'), moneyCol('advance_minor', 'Avance', 'السلفة'), moneyCol('net_minor', 'Net', 'الصافي'), status],
+    fields: [
+      { name: 'employee_id', labelFr: 'Employé', labelAr: 'الموظف', type: 'lookup', lookup: 'employees', required: true },
+      { name: 'period', labelFr: 'Période (AAAA-MM)', labelAr: 'الفترة', type: 'text', required: true },
+      { name: 'gross_minor', labelFr: 'Salaire brut', labelAr: 'الراتب الإجمالي', type: 'money', required: true },
+      { name: 'advance_minor', labelFr: 'Avance', labelAr: 'السلفة', type: 'money' },
+      { name: 'net_minor', labelFr: 'Net à payer', labelAr: 'الصافي', type: 'money' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['brouillon', 'valide', 'paye'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+
+  // --- Administration: documents, templates, users ---
+  documents: {
+    module: 'documents', labelFr: 'Documents', labelAr: 'الوثائق',
+    statusOptions: ['actif', 'archive'],
+    columns: [ref, { key: 'name', labelFr: 'Fichier', labelAr: 'الملف' }, { key: 'category', labelFr: 'Catégorie', labelAr: 'الفئة' }, { key: 'related', labelFr: 'Lié à', labelAr: 'مرتبط بـ' }, { key: 'size_kb', labelFr: 'Taille (Ko)', labelAr: 'الحجم', align: 'end' }, { key: 'uploaded_at', labelFr: 'Ajouté le', labelAr: 'أُضيف في' }],
+    fields: [
+      { name: 'name', labelFr: 'Nom du fichier', labelAr: 'اسم الملف', type: 'text', required: true, colSpan: 2 },
+      { name: 'category', labelFr: 'Catégorie', labelAr: 'الفئة', type: 'select', options: [{ value: 'Contrat', labelFr: 'Contrat', labelAr: 'عقد' }, { value: 'Étude', labelFr: 'Étude', labelAr: 'دراسة' }, { value: 'Pièce', labelFr: 'Pièce justificative', labelAr: 'وثيقة' }, { value: 'Facture', labelFr: 'Facture', labelAr: 'فاتورة' }] },
+      { name: 'related', labelFr: 'Référence liée', labelAr: 'المرجع المرتبط', type: 'text' },
+      { name: 'uploaded_at', labelFr: "Date d'ajout", labelAr: 'تاريخ الإضافة', type: 'date' },
+    ],
+  },
+  templates: {
+    module: 'templates', labelFr: 'Modèles de documents', labelAr: 'نماذج الوثائق',
+    statusOptions: ['actif', 'brouillon', 'archive'],
+    columns: [ref, bilingual('name'), { key: 'type', labelFr: 'Type', labelAr: 'النوع' }, { key: 'version', labelFr: 'Version', labelAr: 'النسخة', align: 'end' }, status],
+    fields: [
+      { name: 'name_fr', labelFr: 'Nom (FR)', labelAr: 'الاسم (فرنسي)', type: 'text', required: true },
+      { name: 'name_ar', labelFr: 'Nom (AR)', labelAr: 'الاسم (عربي)', type: 'text' },
+      { name: 'type', labelFr: 'Type', labelAr: 'النوع', type: 'select', options: [{ value: 'contrat', labelFr: 'Contrat', labelAr: 'عقد' }, { value: 'devis', labelFr: 'Devis', labelAr: 'عرض سعر' }, { value: 'facture', labelFr: 'Facture', labelAr: 'فاتورة' }, { value: 'visite', labelFr: 'Visite', labelAr: 'زيارة' }, { value: 'livraison', labelFr: 'Livraison', labelAr: 'تسليم' }] },
+      { name: 'version', labelFr: 'Version', labelAr: 'النسخة', type: 'number' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['actif', 'brouillon', 'archive'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
+  users: {
+    module: 'users', labelFr: 'Utilisateurs', labelAr: 'المستخدمون',
+    statusOptions: ['actif', 'inactif'],
+    columns: [ref, name(), { key: 'email', labelFr: 'E-mail', labelAr: 'البريد' }, { key: 'account_type', labelFr: 'Type de compte', labelAr: 'نوع الحساب' }, { key: 'role_template', labelFr: 'Modèle', labelAr: 'النموذج' }, { key: 'last_login', labelFr: 'Dernière connexion', labelAr: 'آخر دخول' }, status],
+    fields: [
+      { name: 'name', labelFr: 'Nom', labelAr: 'الاسم', type: 'text', required: true },
+      { name: 'email', labelFr: 'E-mail', labelAr: 'البريد', type: 'text', required: true },
+      { name: 'account_type', labelFr: 'Type de compte', labelAr: 'نوع الحساب', type: 'select', required: true, options: [{ value: 'ADMIN', labelFr: 'Administrateur', labelAr: 'مدير' }, { value: 'WORKER', labelFr: 'Employé', labelAr: 'موظف' }, { value: 'FARMER', labelFr: 'Agriculteur', labelAr: 'فلاح' }, { value: 'CLIENT', labelFr: 'Client', labelAr: 'عميل' }] },
+      { name: 'role_template', labelFr: 'Modèle de rôle', labelAr: 'نموذج الدور', type: 'text' },
+      { name: 'status', labelFr: 'Statut', labelAr: 'الحالة', type: 'select', options: ['actif', 'inactif'].map((s) => ({ value: s, labelFr: s, labelAr: s })) },
+    ],
+  },
 };
 
 function ProgressBar({ value }: { value: number }) {

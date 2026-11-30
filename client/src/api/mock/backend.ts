@@ -321,6 +321,64 @@ export async function handle(method: string, path: string, body?: unknown): Prom
     }
   }
 
+  // ---- Control center (aggregated approvals + alerts, deep links) ----
+  if (seg(0) === 'control-center') {
+    const q2 = (store.quotations ?? []);
+    const st = (store.studies ?? []);
+    const ct = (store.contracts ?? []);
+    const pu = (store.purchases ?? []);
+    const hr = (store.hr_attendance ?? []);
+    const approvals = [
+      ...q2.filter((r) => r.status === 'envoye').map((r) => ({ kind: 'Devis', label: `${r.reference} — ${r.counterparty}`, link: '/quotations' })),
+      ...st.filter((r) => r.status === 'en_validation' || r.status === 'brouillon').map((r) => ({ kind: 'Étude', label: `${r.reference}`, link: '/studies' })),
+      ...ct.filter((r) => r.status === 'en_validation' || r.status === 'attente_signature').map((r) => ({ kind: 'Contrat', label: `${r.reference}`, link: '/contracts' })),
+      ...pu.filter((r) => r.status === 'demande').map((r) => ({ kind: 'Achat', label: `${r.reference} — ${r.supplier_name}`, link: '/purchases' })),
+      ...hr.filter((r) => r.status === 'en_validation').map((r) => ({ kind: 'Congé', label: `${r.reference}`, link: '/hr/attendance' })),
+      ...settlementsState.filter((r) => r.status === 'approuve').map((r) => ({ kind: 'Règlement', label: `${r.reference} — ${r.farmer_name}`, link: '/finance/settlements' })),
+    ];
+    return { alerts: seed.dashboard.alerts, approvals };
+  }
+
+  // ---- Calendar (dated events across modules) ----
+  if (seg(0) === 'calendar') {
+    const ev: { date: string; type: string; label: string; link: string }[] = [];
+    for (const v of store.visits ?? []) if (v.scheduled_at) ev.push({ date: String(v.scheduled_at), type: 'visite', label: `${v.reference} — ${v.purpose}`, link: '/visits' });
+    for (const c of store.consultations ?? []) if (c.scheduled_at) ev.push({ date: String(c.scheduled_at), type: 'consultation', label: `${c.reference} — ${c.subject}`, link: '/consultations' });
+    for (const d of store.deliveries ?? []) if (d.planned_at) ev.push({ date: String(d.planned_at), type: 'livraison', label: `${d.reference} — ${d.destination}`, link: '/deliveries' });
+    for (const o of store.orders ?? []) if (o.delivery_date) ev.push({ date: String(o.delivery_date), type: 'commande', label: `${o.reference} — ${o.client_name}`, link: '/orders' });
+    for (const q2 of store.quotations ?? []) if (q2.validity_date) ev.push({ date: String(q2.validity_date), type: 'devis', label: `${q2.reference} — validité`, link: '/quotations' });
+    for (const h of store.hr_attendance ?? []) if (h.type === 'conge' && h.start_date) ev.push({ date: String(h.start_date), type: 'conge', label: `${h.reference} — congé`, link: '/hr/attendance' });
+    for (const inv of invoicesState) if (inv.due_date && inv.outstanding_minor && Number(inv.outstanding_minor) > 0) ev.push({ date: String(inv.due_date), type: 'echeance', label: `${inv.reference} — échéance`, link: '/finance/invoices' });
+    ev.sort((a, b) => a.date.localeCompare(b.date));
+    return { events: ev };
+  }
+
+  // ---- Matching workspace (farmer offers vs client demands) ----
+  if (seg(0) === 'matching') {
+    const offers = (store.offers ?? []).filter((o) => !o.archived_at);
+    const demands = (store.demands ?? []).filter((d) => !d.archived_at);
+    const farmerName = (id: unknown) => { const f = (store.farmers ?? []).find((x) => x.id === Number(id)); return f ? `${f.first_name} ${f.last_name}` : '—'; };
+    const clientName = (id: unknown) => (store.clients ?? []).find((x) => x.id === Number(id))?.name ?? '—';
+    const norm = (s: unknown) => String(s ?? '').toLowerCase();
+    // Suggest matches when the demand label shares a keyword with an offer label.
+    const suggestions = demands.flatMap((d) => {
+      const dl = norm(d.label);
+      const key = dl.split(/\s+/)[0] ?? '';
+      return offers
+        .filter((o) => (key !== '' && norm(o.label).includes(key)) || dl.includes(norm(o.label).split(/\s+/)[0] ?? '\u0000'))
+        .map((o) => ({
+          demand_ref: d.reference, demand_label: d.label, client: clientName(d.client_id), demand_qty: d.quantity, target_price_minor: d.target_price_minor,
+          offer_ref: o.reference, offer_label: o.label, farmer: farmerName(o.farmer_id), offer_qty: o.quantity, offer_price_minor: o.proposed_price_minor, wilaya: o.wilaya,
+          margin_minor: Number(d.target_price_minor ?? 0) - Number(o.proposed_price_minor ?? 0),
+        }));
+    });
+    return {
+      offers: offers.map((o) => ({ ...o, farmer_name: farmerName(o.farmer_id) })),
+      demands: demands.map((d) => ({ ...d, client_name: clientName(d.client_id) })),
+      suggestions,
+    };
+  }
+
   // ---- Reports ----
   if (seg(0) === 'reports') {
     if (seg(1) === 'catalog') return { reports: seed.reportsCatalog };

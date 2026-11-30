@@ -110,6 +110,27 @@ tested standalone, without a server or database.
 Demo credentials (disabled in production), demo seed data (fictional), no real emails/SMS/WhatsApp,
 no real bank API or certified e-signature, demo GPS/coordinates illustrative.
 
+## All previously "en développement" interfaces — now implemented
+Every module that used to route to the explicit "en développement" placeholder is now a working
+interface (demo/mock-backed, FR + AR/RTL, 0 console errors; verified via Playwright under ADMIN):
+
+| Module | Route | Interface |
+|---|---|---|
+| Centre de contrôle | `/control-center` | Alerts + aggregated pending approvals (devis/études/contrats/achats/congés/règlements) with deep links — `pages/ControlCenter.tsx` |
+| Calendrier | `/calendar` | Month grid + agenda grouped by date, aggregating visits/consultations/deliveries/orders/quote-validity/leave/invoice due dates — `pages/Calendar.tsx` |
+| Mise en relation | `/matching` | Offers↔demands workspace with keyword-matched suggestions + margin (target−offer) + "Créer devis" — `pages/Matching.tsx` |
+| Consultations, Devis | `/consultations`, `/quotations` | Full CRUD (list/search/status filter/create/edit/archive) via config engine |
+| Irrigation, Élevage, Aviculture | `/irrigation`, `/livestock`, `/poultry` | Full CRUD (species/batches/counts/water/feed/mortality) |
+| Commandes, Ventes/retours | `/orders`, `/sales` | Full CRUD (products, quantities, delivery dates, returns) |
+| Achats | `/purchases` | Full CRUD (supplier requests→approved→received) — create verified (PUR-0004) |
+| Présences/congés, Salaires/avances | `/hr/attendance`, `/hr/payroll` | Full CRUD (leave/attendance; payroll with salary fields) |
+| Documents, Modèles, Utilisateurs | `/documents`, `/templates`, `/users` | Full CRUD (files/categories; bilingual templates+versions; accounts) |
+
+Implemented as: 13 config-driven list modules (`resources/config.tsx` + seed in `api/mock/seed.ts`
++ `buildStore` keys → `ResourceListPage` gives real list/search/filter/create/edit/archive) and 3
+bespoke pages with dedicated aggregation endpoints in `api/mock/backend.ts`. New statuses translated
+in `i18n/dictionaries.ts` (FR+AR). typecheck/build clean, 23/23 tests pass.
+
 ## Exact next tasks (resume here)
 1. Interactive **order builder + matching workspace** (line items → farmer allocations → reserve → confirm),
    wiring the existing `farmer_allocations`/settlement domain to a UI.

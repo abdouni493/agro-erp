@@ -22,6 +22,9 @@ import { Settlements } from './pages/finance/Settlements';
 import { FinanceList } from './pages/finance/FinanceList';
 import { Invoices } from './pages/finance/Invoices';
 import { Reports } from './pages/Reports';
+import { ControlCenter } from './pages/ControlCenter';
+import { Calendar } from './pages/Calendar';
+import { Matching } from './pages/Matching';
 import { Settings, Audit, Notifications, Placeholder } from './pages/Misc';
 import { FarmerPortal, ClientPortal } from './pages/portals/Portal';
 
@@ -43,6 +46,9 @@ function Guard({ perm, children }: { perm: string; children: ReactNode }) {
 // or an honest "in development" placeholder).
 const BESPOKE: Record<string, ReactNode> = {
   dashboard: <Dashboard />,
+  control_center: <ControlCenter />,
+  calendar: <Calendar />,
+  matching: <Matching />,
   employees: <Employees />,
   finance_overview: <FinanceOverview />,
   finance_cash: <Cash />,
