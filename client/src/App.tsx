@@ -20,6 +20,7 @@ import { CaisseDetail } from './pages/finance/CaisseDetail';
 import { Bank } from './pages/finance/Bank';
 import { Settlements } from './pages/finance/Settlements';
 import { FinanceList } from './pages/finance/FinanceList';
+import { Invoices } from './pages/finance/Invoices';
 import { Reports } from './pages/Reports';
 import { Settings, Audit, Notifications, Placeholder } from './pages/Misc';
 import { FarmerPortal, ClientPortal } from './pages/portals/Portal';
@@ -47,7 +48,7 @@ const BESPOKE: Record<string, ReactNode> = {
   finance_cash: <Cash />,
   finance_bank: <Bank />,
   finance_settlements: <Settlements />,
-  finance_invoices: <FinanceList kind="invoices" />,
+  finance_invoices: <Invoices />,
   finance_expenses: <FinanceList kind="expenses" />,
   finance_budgets: <FinanceList kind="budgets" />,
   reports: <Reports />,

@@ -236,9 +236,24 @@ export const deliveries: Row[] = [
 // Finance list modules ------------------------------------------------------
 
 export const invoices: Row[] = [
-  { id: 1, reference: 'FAC-0001', counterparty: 'Marché de gros Semmar', issue_date: '2026-11-10', due_date: '2026-12-10', total_minor: 1_140_000_00, paid_minor: 1_140_000_00, outstanding_minor: 0, status: 'payee' },
-  { id: 2, reference: 'FAC-0002', counterparty: 'Conserverie Soummam', issue_date: '2026-11-15', due_date: '2026-12-15', total_minor: 2_600_000_00, paid_minor: 1_000_000_00, outstanding_minor: 1_600_000_00, status: 'partiellement_payee' },
-  { id: 3, reference: 'FAC-0003', counterparty: 'Supérette El Djenina', issue_date: '2026-11-20', due_date: '2026-11-27', total_minor: 320_000_00, paid_minor: 0, outstanding_minor: 320_000_00, status: 'en_retard' },
+  {
+    id: 1, reference: 'FAC-0001', counterparty: 'Marché de gros Semmar', issue_date: '2026-11-10', due_date: '2026-12-10',
+    subtotal_minor: 1_140_000_00, tax_rate: 0, tax_minor: 0, total_minor: 1_140_000_00, paid_minor: 1_140_000_00, outstanding_minor: 0, status: 'payee',
+    lines: [{ label: 'Pommes de terre Spunta (vrac)', quantity: 38_000, unit: 'kg', unit_price_minor: 30_00, line_total_minor: 1_140_000_00 }],
+    payments: [{ date: '2026-11-12', amount_minor: 1_140_000_00, method: 'virement' }],
+  },
+  {
+    id: 2, reference: 'FAC-0002', counterparty: 'Conserverie Soummam', issue_date: '2026-11-15', due_date: '2026-12-15',
+    subtotal_minor: 2_600_000_00, tax_rate: 0, tax_minor: 0, total_minor: 2_600_000_00, paid_minor: 1_000_000_00, outstanding_minor: 1_600_000_00, status: 'partiellement_payee',
+    lines: [{ label: 'Tomates industrielles', quantity: 65_000, unit: 'kg', unit_price_minor: 40_00, line_total_minor: 2_600_000_00 }],
+    payments: [{ date: '2026-11-18', amount_minor: 1_000_000_00, method: 'virement' }],
+  },
+  {
+    id: 3, reference: 'FAC-0003', counterparty: 'Supérette El Djenina', issue_date: '2026-11-20', due_date: '2026-11-27',
+    subtotal_minor: 320_000_00, tax_rate: 0, tax_minor: 0, total_minor: 320_000_00, paid_minor: 0, outstanding_minor: 320_000_00, status: 'en_retard',
+    lines: [{ label: 'Œufs de consommation (plateaux)', quantity: 800, unit: 'plateau', unit_price_minor: 400_00, line_total_minor: 320_000_00 }],
+    payments: [],
+  },
 ];
 
 export const expenses: Row[] = [

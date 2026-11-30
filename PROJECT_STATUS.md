@@ -76,7 +76,7 @@ tested standalone, without a server or database.
 | Caisse: opening, receipt, expense (overdraft block), journal + running balance | **Implemented** | `domain/cash.ts`, `modules/finance.ts`, `pages/finance/*` |
 | Internal transfers (treasury-neutral, idempotent) | **Implemented/Tested** | `tests/transfer.test.ts` |
 | Bank accounts (book vs statement balance) | **Implemented** | `pages/finance/Bank.tsx` |
-| Invoices / payments / allocations | **Partial** | Seeded & posted to ledger (AR); read-only UI list. Interactive invoice creation UI pending |
+| Invoices / payments / allocations | **Implemented (demo UI)** | `pages/finance/Invoices.tsx`: line-item invoice editor (server-computed subtotal/TVA/total), payment recording with **over-allocation guard** (payment ≤ reste dû), auto status (émise→part. payée→payée), detail drawer with lines + payments. Verified end-to-end via Playwright under the **Comptable/WORKER** profile (create FAC-0004, partial payment, guard). Underlying double-entry ledger AR posting remains in `domain/` (server), wired in the live-DB build. |
 | Farmer commissions & settlements (agency vs resale) | **Implemented/Tested** | `domain/settlement.ts`, `tests/settlement.test.ts`, `pages/finance/Settlements.tsx` |
 | Expenses, Budgets | **Partial** | Read-only lists + seed |
 | Bank reconciliation / CSV import / checks | **Scaffolded** | Tables + duplicate-hash column; import UI pending |
@@ -113,7 +113,9 @@ no real bank API or certified e-signature, demo GPS/coordinates illustrative.
 ## Exact next tasks (resume here)
 1. Interactive **order builder + matching workspace** (line items → farmer allocations → reserve → confirm),
    wiring the existing `farmer_allocations`/settlement domain to a UI.
-2. **Invoice creation UI** + payment allocation UI (posting already modelled).
+2. ~~Invoice creation UI + payment allocation UI~~ — **done** (`pages/finance/Invoices.tsx`, see Finance table above).
+   Still to do: wire this demo UI's create/payment calls to the live Express/ledger backend (currently mock-backed,
+   like the rest of the demo-mode client), and add credit-note/reversal + payment-to-cash/bank account posting.
 3. **PDF export** (invoices, contracts, caisse closure, reports) with Arabic shaping; **XLSX** reports.
 4. Dedicated pages for scaffolded modules: control center, calendar, documents, templates, users,
    purchase-order workflow, stock movement operations, irrigation/livestock/poultry, bank reconciliation import.

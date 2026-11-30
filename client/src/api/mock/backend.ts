@@ -56,6 +56,7 @@ let nextId = 100000;
 const cashState: Row[] = seed.cashRegisters.map((r) => ({ ...r }));
 const bankState: Row[] = seed.bankAccounts.map((r) => ({ ...r }));
 const settlementsState: Row[] = seed.settlements.map((r) => ({ ...r }));
+const invoicesState: Row[] = seed.invoices.map((r) => ({ ...r, lines: [...(r.lines as unknown[] ?? [])], payments: [...(r.payments as unknown[] ?? [])] }));
 const notificationsState: Row[] = seed.notifications.map((r) => ({ ...r }));
 let settingsState = { ...seed.settings };
 
@@ -222,7 +223,71 @@ export async function handle(method: string, path: string, body?: unknown): Prom
       }
       return { rows: settlementsState };
     }
-    if (sub === 'invoices') return { rows: seed.invoices };
+    if (sub === 'invoices') {
+      const idSeg = seg(2);
+      // Create a new invoice: totals are computed server-side from the lines.
+      if (!idSeg && m === 'POST') {
+        const counterparty = String(b.counterparty ?? '').trim();
+        const rawLines = Array.isArray(b.lines) ? (b.lines as Record<string, unknown>[]) : [];
+        const lines = rawLines
+          .map((l) => {
+            const quantity = Number(l.quantity ?? 0);
+            const unitPrice = Math.round(Number(l.unit_price_minor ?? 0));
+            return {
+              label: String(l.label ?? '').trim(),
+              quantity,
+              unit: String(l.unit ?? 'u'),
+              unit_price_minor: unitPrice,
+              line_total_minor: Math.round(quantity * unitPrice),
+            };
+          })
+          .filter((l) => l.label && l.quantity > 0 && l.unit_price_minor > 0);
+        const fields: Record<string, string> = {};
+        if (!counterparty) fields.counterparty = 'Le tiers est requis.';
+        if (lines.length === 0) fields.lines = 'Ajoutez au moins une ligne valide (libellé, quantité et prix).';
+        if (Object.keys(fields).length) fail(422, 'validation', 'Facture invalide.', fields);
+        const subtotal = lines.reduce((s, l) => s + l.line_total_minor, 0);
+        const taxRate = Math.max(0, Number(b.tax_rate ?? 0));
+        const tax = Math.round(subtotal * taxRate);
+        const total = subtotal + tax;
+        const inv: Row = {
+          id: ++nextId,
+          reference: `FAC-${String(invoicesState.length + 1).padStart(4, '0')}`,
+          counterparty,
+          issue_date: String(b.issue_date ?? new Date().toISOString().slice(0, 10)),
+          due_date: String(b.due_date ?? ''),
+          subtotal_minor: subtotal,
+          tax_rate: taxRate,
+          tax_minor: tax,
+          total_minor: total,
+          paid_minor: 0,
+          outstanding_minor: total,
+          status: 'emise',
+          lines,
+          payments: [],
+        };
+        invoicesState.unshift(inv);
+        return inv;
+      }
+      if (!idSeg) return { rows: invoicesState };
+      const inv = invoicesState.find((x) => x.id === Number(idSeg));
+      if (!inv) fail(404, 'not_found', 'Facture introuvable.');
+      // Record a payment against the invoice — never over-allocate.
+      if (seg(3) === 'payment' && m === 'POST') {
+        const amount = Math.round(Number(b.amount_minor ?? 0));
+        const outstanding = Number(inv!.outstanding_minor);
+        if (amount <= 0) fail(422, 'validation', 'Le montant doit être positif.', { amount_minor: 'Montant invalide.' });
+        if (amount > outstanding) {
+          fail(422, 'over_allocation', `Le paiement dépasse le reste dû (${(outstanding / 100).toLocaleString('fr-DZ')} DZD).`, { amount_minor: 'Supérieur au reste dû.' });
+        }
+        inv!.paid_minor = Number(inv!.paid_minor) + amount;
+        inv!.outstanding_minor = Number(inv!.total_minor) - Number(inv!.paid_minor);
+        inv!.status = inv!.outstanding_minor === 0 ? 'payee' : 'partiellement_payee';
+        (inv!.payments as unknown[]).push({ date: new Date().toISOString().slice(0, 10), amount_minor: amount, method: String(b.method ?? 'especes') });
+        return inv;
+      }
+      return inv; // detail
+    }
     if (sub === 'expenses') return { rows: seed.expenses };
     if (sub === 'budgets') return { rows: seed.budgets };
     if (sub === 'transfer' && m === 'POST') {
