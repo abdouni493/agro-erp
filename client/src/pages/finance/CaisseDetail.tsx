@@ -73,7 +73,7 @@ export function CaisseDetail() {
         }
       />
 
-      <Card className="mb-4 p-5">
+      <Card className="treasury-card mb-4 p-5">
         <span className="text-sm text-text-muted">{t('finance.balance')}</span>
         <div className="text-3xl font-semibold text-primary"><Money minor={r.balance_minor} /></div>
       </Card>

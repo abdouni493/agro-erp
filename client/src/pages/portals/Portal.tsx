@@ -12,8 +12,8 @@ function PortalShell({ title, tabs, active, onTab, children }: { title: string; 
   const { locale, setLocale, t } = useI18n();
   const { theme, toggle } = useTheme();
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
+    <div className="min-h-screen app-canvas">
+      <header className="surface-glass sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-4xl items-center gap-3 px-4">
           <div className="flex h-9 w-9 items-center justify-center rounded-card bg-primary text-primary-foreground"><Leaf className="h-5 w-5" /></div>
           <div className="flex-1">
@@ -21,8 +21,8 @@ function PortalShell({ title, tabs, active, onTab, children }: { title: string; 
             <div className="text-xs text-text-muted">{user?.fullName}</div>
           </div>
           <div className="flex items-center rounded-control border border-border p-0.5 text-sm">
-            <button className={`rounded px-2 py-0.5 ${locale === 'fr' ? 'bg-primary text-primary-foreground' : 'text-text-muted'}`} onClick={() => setLocale('fr')}>FR</button>
-            <button className={`rounded px-2 py-0.5 font-arabic ${locale === 'ar' ? 'bg-primary text-primary-foreground' : 'text-text-muted'}`} onClick={() => setLocale('ar')}>ع</button>
+            <button className={`rounded px-2 py-0.5 ${locale === 'fr' ? 'bg-primary text-primary-foreground' : 'text-text-muted'}`} aria-pressed={locale === 'fr'} onClick={() => setLocale('fr')}>FR</button>
+            <button className={`rounded px-2 py-0.5 font-arabic ${locale === 'ar' ? 'bg-primary text-primary-foreground' : 'text-text-muted'}`} aria-pressed={locale === 'ar'} onClick={() => setLocale('ar')}>ع</button>
           </div>
           <button className="btn-ghost p-2" onClick={toggle} aria-label="theme">{theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
           <button className="btn-ghost p-2 text-danger" onClick={() => void logout()} aria-label={t('auth.logout')}><LogOut className="h-5 w-5" /></button>
@@ -30,14 +30,14 @@ function PortalShell({ title, tabs, active, onTab, children }: { title: string; 
         <div className="mx-auto max-w-4xl overflow-x-auto px-2">
           <div className="flex gap-1 pb-2">
             {tabs.map((tb) => (
-              <button key={tb.id} onClick={() => onTab(tb.id)} className={`whitespace-nowrap rounded-control px-3 py-1.5 text-sm transition-colors duration-fast ${active === tb.id ? 'bg-primary/12 font-medium text-primary' : 'text-text-muted hover:bg-surface-subtle'}`}>
+              <button key={tb.id} aria-pressed={active === tb.id} onClick={() => onTab(tb.id)} className={`whitespace-nowrap rounded-control px-3 py-1.5 text-sm transition-colors duration-fast ${active === tb.id ? 'bg-brand font-medium text-primary-foreground' : 'text-text-muted hover:bg-surface-subtle'}`}>
                 {tb.label}
               </button>
             ))}
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-4 py-6">{children}</main>
+      <main key={active} className="route-enter mx-auto max-w-4xl px-4 py-6">{children}</main>
     </div>
   );
 }

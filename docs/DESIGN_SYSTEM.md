@@ -1,43 +1,21 @@
-# Design system
+# AGRO ERP design system
 
-## Tokens
-Semantic CSS variables in `client/src/theme/tokens.css` as `R G B` triplets, consumed by Tailwind via
-`rgb(var(--token) / <alpha>)`. Dark theme overrides under `[data-theme="dark"]`. Tokens: `background`,
-`surface`, `surface-subtle`, `text`, `text-muted`, `border`, `primary`(+`strong`,+`foreground`),
-`sidebar`, `accent-earth`, `info`, `success`, `warning`, `danger`, `ring`, and `chart-1…6`.
+The login and dashboard share a terraced-field illustration. Olive, straw and pine tones tie the illustration to the emerald-to-teal brand gradient. Data screens use a lightly tinted canvas, translucent header and quieter cards so amounts, labels and actions remain prominent.
 
-Green is the brand accent (used sparingly), blue for bank/info, muted neutrals for general operations,
-restrained earth for agriculture. Finance meaning never relies on colour alone — amounts carry an
-explicit sign and tabular numerals (`.tnum`).
+## Theme and layout
 
-## Typography & spacing
-Inter (Latin) / Noto Sans Arabic (switched by `dir`). Tabular numerals for all money/quantity.
-4/8px spacing rhythm, 12px card / 8px control radii, restrained borders and shadows. Base ~14–16px,
-tables ~13–14px, page headings 24px.
+Define paint in `client/src/theme/tokens.css`. Each color is an RGB triplet with a light and dark value. Tailwind reads semantic colors through `rgb(var(--c-…) / <alpha-value>)`. Use `bg-brand` for primary actions and selected tabs, and `bg-panel` for deep navigation surfaces. Accent pairs cover bank/info, warning/earth, danger and violet. Charts use six categorical tokens with labels, legends and themed tooltips.
 
-## Components (`client/src/components`)
-`Button` (primary/secondary/ghost/danger), `Card`, `Field`/`Input`/`Select`/`Textarea`, `Money`
-(sign + tabular + optional decimals), `StatusBadge` (translated, non-colour-only), `PageHeader`,
-`StatCard`, `EmptyState`/`LoadingBlock`/`Spinner`, `Drawer` (focus-returning modal), toast system,
-`DataTable` (search, pagination, row actions, RTL-aware chevrons), `Icon` (lucide by name).
+Cards have 16px corners, controls 11px corners. The elevation scale runs from `shadow-sm` for small controls through `shadow-xl` for modal panels. Inputs use a visible primary focus ring. Use Inter for Latin and Noto Sans Arabic for Arabic, with system fallbacks. Use logical spacing and positioning for Arabic layout. Preserve status labels, signs and tabular numerals in finance views.
 
-## Bilingual & RTL
-`document.dir` toggles with locale; the whole shell mirrors (sidebar moves to the right), using logical
-properties (`start`/`end`, `ps`/`pe`, `ms`/`me`) so spacing flips automatically. Status, nav, KPI labels,
-charts and control-center alerts are translated (`client/src/i18n/dictionaries.ts`). Non-directional
-brand marks are **not** mirrored.
+## Shared components
 
-## Motion
-Timing tokens: fast 120ms (hover/focus), standard 190ms (menus/sidebar), medium 260ms (drawers).
-Entry ease-out. `prefers-reduced-motion` neutralises non-essential animation (CSS in tokens.css).
-No animated money counters, no perpetual pulsing.
+Use `PageHeader` for the title and page actions, `StatCard` for a value and optional context, and `DataTable` for searchable lists. The table keeps headings visible inside its scroll region. Icon actions retain their accessible names and tooltips. Pair `Field` with `Input`, `Textarea` or `Select` in create and edit drawers. The drawer scrolls the fields independently of its persistent action footer. Archive confirmation uses a centered modal with an explicit destructive action.
 
-## Representative screens (verified via Playwright, both languages, light/dark)
-Login (brand + demo cards), admin dashboard (KPIs + charts + control center), farmer list & dossier,
-**permission matrix editor** (module tree + action matrix + scope + sensitive warnings), caisse journal
-with running balance, settlements, report builder, farmer/client portals. Screenshots confirmed zero
-console errors on these paths. Charts use distinct accessible categorical colours with legends/labels.
+## Motion and accessibility
 
-## Known follow-ups
-Bundle is a single chunk (~350 KB gzip) partly from importing lucide by name; could be code-split.
-Full WCAG audit and screen-reader pass are a production gate, not completed here.
+Short press and focus transitions use 120ms timing. Pages and portal tabs enter over 210ms. Stats, chart panels and table rows have capped entrance delays. Recharts animates once on entry over 450ms. Loading placeholders shimmer while loading.
+
+`Presence` retains the last open frame for the 180ms exit window. The drawer enters from inline-end and mobile navigation from inline-start. Native modal dialogs contain keyboard focus, support Escape and restore focus when closed. Menus scale from their top-end corner. Toasts enter from below and remove themselves after the exit animation.
+
+Under `prefers-reduced-motion: reduce`, CSS removes delays and neutralizes motion, overlays can unmount immediately and Recharts animation is disabled. Motion adds no dependency.

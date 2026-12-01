@@ -1,30 +1,31 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { useI18n } from '../i18n';
+import { ModalLayer, Presence } from '../components/motion';
 
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { dir } = useI18n();
+  const { t } = useI18n();
+  const { pathname } = useLocation();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-screen overflow-hidden app-canvas">
       {/* Desktop sidebar */}
       <aside className="hidden lg:block">
         <Sidebar collapsed={collapsed} />
       </aside>
 
       {/* Mobile sidebar overlay */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <div className={`absolute top-0 h-full ${dir === 'rtl' ? 'right-0' : 'left-0'} animate-[slideInR_.24s_ease-out]`}>
+      <Presence open={mobileOpen}>
+        <ModalLayer label={t('app.name')} onClose={() => setMobileOpen(false)}>
+          <div className="mobile-panel absolute start-0 top-0 h-full">
             <Sidebar collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </div>
-        </div>
-      )}
+        </ModalLayer>
+      </Presence>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
@@ -34,7 +35,7 @@ export function AppShell() {
           }}
         />
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6">
+          <div key={pathname} className="route-enter mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6">
             <Outlet />
           </div>
         </main>

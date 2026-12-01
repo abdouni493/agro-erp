@@ -24,12 +24,12 @@ export function Bank() {
       <PageHeader title={t('finance.bank')} icon={<Landmark className="h-6 w-6" />} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {data.rows.map((b) => (
-          <Card key={b.id} className="p-5">
+          <Card key={b.id} className="bank-card p-5">
             <div className="flex items-center justify-between">
               <span className="font-medium text-text">{b.label}</span>
               <span className="rounded bg-info/10 px-2 py-0.5 text-xs text-info">{b.bank_name}</span>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-3 grid sm:grid-cols-2 gap-3">
               <div>
                 <div className="text-xs text-text-muted">{t('finance.bookBalance')}</div>
                 <div className="text-xl font-semibold"><Money minor={b.book_balance_minor} /></div>

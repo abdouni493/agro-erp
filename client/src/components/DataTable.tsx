@@ -36,11 +36,11 @@ export function DataTable<T extends { id: number }>(props: DataTableProps<T>) {
   const NextIcon = dir === 'rtl' ? ChevronLeft : ChevronRight;
 
   return (
-    <div className="card overflow-hidden">
+    <div className="data-table card overflow-hidden">
       {(onSearch || toolbar) && (
         <div className="flex flex-wrap items-center gap-3 border-b border-border p-3">
           {onSearch && (
-            <div className="relative min-w-[220px] flex-1">
+            <div className="relative min-w-0 basis-52 flex-1">
               <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
               <input
                 className="input-base ps-9"
@@ -61,9 +61,9 @@ export function DataTable<T extends { id: number }>(props: DataTableProps<T>) {
           <EmptyState title={props.emptyTitle ?? t('common.noResults')} />
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="table-scroll overflow-auto">
           <table className="w-full text-sm">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-surface-subtle">
               <tr className="border-b border-border bg-surface-subtle/50 text-xs uppercase tracking-wide text-text-muted">
                 {columns.map((c) => (
                   <th key={c.key} className={`px-4 py-2.5 font-medium ${alignClass(c.align)}`}>
@@ -74,9 +74,10 @@ export function DataTable<T extends { id: number }>(props: DataTableProps<T>) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
+              {rows.map((row, index) => (
                 <tr
                   key={row.id}
+                  style={{ animationDelay: `${Math.min(index, 7) * 12}ms` }}
                   className={`border-b border-border/60 transition-colors duration-fast last:border-0 hover:bg-surface-subtle/40 ${onRowClick ? 'cursor-pointer' : ''}`}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                 >
@@ -103,13 +104,13 @@ export function DataTable<T extends { id: number }>(props: DataTableProps<T>) {
             {t('common.total')}: <span className="tnum font-medium text-text">{total}</span>
           </span>
           <div className="flex items-center gap-2">
-            <button className="btn-ghost p-1.5 disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Précédent">
+            <button className="btn-secondary rounded-full p-1.5 disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Précédent">
               <PrevIcon className="h-4 w-4" />
             </button>
             <span className="tnum">
               {page} {t('common.of')} {totalPages}
             </span>
-            <button className="btn-ghost p-1.5 disabled:opacity-40" disabled={page >= totalPages} onClick={() => onPage(page + 1)} aria-label="Suivant">
+            <button className="btn-secondary rounded-full p-1.5 disabled:opacity-40" disabled={page >= totalPages} onClick={() => onPage(page + 1)} aria-label="Suivant">
               <NextIcon className="h-4 w-4" />
             </button>
           </div>

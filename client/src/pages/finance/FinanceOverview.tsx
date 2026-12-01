@@ -25,10 +25,10 @@ export function FinanceOverview() {
       <PageHeader title={t('finance.title')} subtitle={`${t('finance.asOf')} ${data.asOf}`} icon={<Wallet className="h-6 w-6" />} />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="bg-primary/5 p-5">
+        <Card className="treasury-card p-5">
           <span className="text-sm text-text-muted">{t('finance.treasury')}</span>
           <div className="mt-1 text-3xl font-semibold text-primary"><Money minor={data.treasury.total} /></div>
-          <div className="mt-3 flex gap-4 text-sm">
+          <div className="mt-3 flex flex-wrap gap-4 text-sm">
             <span className="flex items-center gap-1.5 text-text-muted"><Wallet className="h-4 w-4" /> {t('finance.cash')}: <Money minor={data.treasury.cash} className="text-text" /></span>
             <span className="flex items-center gap-1.5 text-text-muted"><Landmark className="h-4 w-4" /> {t('finance.bank')}: <Money minor={data.treasury.bank} className="text-text" /></span>
           </div>
@@ -66,7 +66,7 @@ export function FinanceOverview() {
         <Link to="/finance/settlements" className="btn-secondary"><HandCoins className="h-4 w-4" />{t('finance.settlements')}</Link>
       </div>
       <p className="mt-4 text-xs text-text-muted">
-        <ArrowUpRight className="mr-1 inline h-3 w-3" />
+        <ArrowUpRight className="me-1 inline h-3 w-3" />
         Les soldes sont calculés à partir des écritures comptabilisées (partie double). Un transfert interne ne génère ni revenu ni dépense.
       </p>
     </>

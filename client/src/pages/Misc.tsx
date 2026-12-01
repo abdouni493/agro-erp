@@ -122,7 +122,7 @@ export function Placeholder({ title }: { title: string }) {
   return (
     <>
       <PageHeader title={title} icon={<Construction className="h-6 w-6" />} />
-      <Card className="flex flex-col items-center gap-3 p-16 text-center">
+      <Card className="empty-state flex flex-col items-center gap-3 px-6 py-16 text-center">
         <Construction className="h-12 w-12 text-text-muted/50" />
         <p className="font-medium text-text">Interface en cours de développement</p>
         <p className="max-w-md text-sm text-text-muted">

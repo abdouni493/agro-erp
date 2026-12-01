@@ -62,7 +62,7 @@ export function Cash() {
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.rows.map((r) => (
-          <Link key={r.id} to={`/finance/cash/${r.id}`} className="card p-5 transition-all duration-fast hover:border-primary hover:shadow-sm">
+          <Link key={r.id} to={`/finance/cash/${r.id}`} className="treasury-card card p-5 transition-all duration-fast hover:border-primary hover:shadow-sm">
             <div className="flex items-center justify-between">
               <span className="font-medium text-text">{r.label}</span>
               <span className="rounded bg-primary/10 px-2 py-0.5 text-xs text-primary">{r.reference}</span>

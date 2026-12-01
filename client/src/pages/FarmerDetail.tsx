@@ -44,7 +44,7 @@ export function FarmerDetail() {
         title={`${f.first_name} ${f.last_name}`}
         subtitle={String(f.reference)}
         icon={<User className="h-6 w-6" />}
-        actions={<Button variant="secondary" onClick={() => navigate('/farmers')}><ArrowLeft className="h-4 w-4" />{t('action.back')}</Button>}
+        actions={<Button variant="secondary" onClick={() => navigate('/farmers')}><ArrowLeft className="rtl:rotate-180 h-4 w-4" />{t('action.back')}</Button>}
       />
 
       <Card className="mb-4 flex flex-wrap items-center gap-6 p-5">
@@ -64,7 +64,7 @@ export function FarmerDetail() {
           >
             {locale === 'ar' ? tb.labelAr : tb.labelFr}
             {tb.count != null && <span className="ms-1.5 tnum rounded-full bg-surface-subtle px-1.5 text-xs">{tb.count}</span>}
-            {tab === tb.id && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary" />}
+            {tab === tb.id && <span className="absolute inset-x-0 -bottom-px h-1 rounded-full bg-brand" />}
           </button>
         ))}
       </div>

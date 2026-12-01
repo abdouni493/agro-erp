@@ -106,7 +106,7 @@ export function EmployeePermissions() {
         icon={<Shield className="h-6 w-6" />}
         actions={
           <Button variant="secondary" onClick={() => navigate('/employees')}>
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="rtl:rotate-180 h-4 w-4" />
             {t('action.back')}
           </Button>
         }
@@ -156,7 +156,7 @@ export function EmployeePermissions() {
                     <button
                       key={m.id}
                       onClick={() => setActiveModule(m.id)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-control px-2.5 py-2 text-sm transition-colors duration-fast ${activeModule === m.id ? 'bg-primary/12 font-medium text-primary' : 'text-text hover:bg-surface-subtle'}`}
+                      className={`flex w-full items-center justify-between gap-2 rounded-control px-2.5 py-2 text-sm transition-colors duration-fast ${activeModule === m.id ? 'bg-brand font-medium text-primary-foreground' : 'text-text hover:bg-surface-subtle'}`}
                     >
                       <span className="flex items-center gap-2">
                         <Icon name={m.icon} className="h-4 w-4" />
@@ -172,7 +172,7 @@ export function EmployeePermissions() {
         </Card>
 
         {/* Action matrix */}
-        <Card className="col-span-12 p-4 lg:col-span-8">
+        <Card className="col-span-12 overflow-x-auto p-4 lg:col-span-8">
           <div className="relative mb-3">
             <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
             <input className="input-base ps-9" placeholder={t('action.search')} value={search} onChange={(e) => setSearch(e.target.value)} />

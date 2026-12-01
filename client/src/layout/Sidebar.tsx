@@ -13,7 +13,7 @@ export function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavig
   const grouped = modulesByGroup();
 
   return (
-    <nav className={`flex h-full flex-col bg-sidebar text-sidebar-foreground ${collapsed ? 'w-[68px]' : 'w-[260px]'} transition-[width] duration-standard`} aria-label="Navigation principale">
+    <nav className={`sidebar-panel flex h-full flex-col bg-sidebar text-sidebar-foreground ${collapsed ? 'w-[68px]' : 'w-[260px]'} transition-[width] duration-standard`} aria-label="Navigation principale">
       <div className="flex h-16 items-center gap-2.5 px-4">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-card bg-primary text-primary-foreground">
           <Leaf className="h-5 w-5" />
@@ -42,8 +42,8 @@ export function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavig
                       onClick={onNavigate}
                       title={locale === 'ar' ? m.labelAr : m.labelFr}
                       className={({ isActive }) =>
-                        `group flex items-center gap-3 rounded-control px-3 py-2 text-sm transition-colors duration-fast ${
-                          isActive ? 'bg-primary/20 font-medium text-white' : 'text-sidebar-foreground/85 hover:bg-white/5 hover:text-white'
+                        `nav-item group flex items-center gap-3 rounded-control px-3 py-2 text-sm transition-colors duration-fast ${
+                          isActive ? 'nav-active font-semibold' : 'text-sidebar-foreground hover:bg-sidebar-foreground/10'
                         } ${collapsed ? 'justify-center' : ''}`
                       }
                     >

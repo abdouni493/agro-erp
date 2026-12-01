@@ -115,12 +115,12 @@ export function Employees() {
               {t('action.permissions')}
             </button>
             {can('employees.update') && (
-              <button className="btn-ghost p-1.5" onClick={() => openEdit(e)} title={t('action.edit')}>
+              <button className="row-action btn-ghost p-1.5" onClick={() => openEdit(e)} title={t('action.edit')}>
                 <Pencil className="h-4 w-4" />
               </button>
             )}
             {can('employees.reset_password') && (
-              <button className="btn-ghost p-1.5" onClick={() => resetPassword(e)} title="Réinitialiser le mot de passe">
+              <button className="row-action btn-ghost p-1.5" onClick={() => resetPassword(e)} title="Réinitialiser le mot de passe">
                 <KeyRound className="h-4 w-4" />
               </button>
             )}

@@ -62,7 +62,7 @@ export function Matching() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <div className="flex items-center gap-2 border-b border-border p-4"><Sprout className="h-5 w-5 text-primary" /><span className="font-semibold text-text">{ar ? 'عروض الفلاحين' : 'Offres agriculteurs'}</span><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{data.offers.length}</span></div>
+          <div className="section-strip flex items-center gap-2 border-b border-border p-4"><Sprout className="h-5 w-5 text-primary" /><span className="font-semibold text-text">{ar ? 'عروض الفلاحين' : 'Offres agriculteurs'}</span><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{data.offers.length}</span></div>
           <ul className="divide-y divide-border">
             {data.offers.map((o) => (
               <li key={o.id} className="flex items-center justify-between p-3">
@@ -73,7 +73,7 @@ export function Matching() {
           </ul>
         </Card>
         <Card>
-          <div className="flex items-center gap-2 border-b border-border p-4"><ShoppingBag className="h-5 w-5 text-info" /><span className="font-semibold text-text">{ar ? 'طلبات العملاء' : 'Demandes clients'}</span><span className="rounded-full bg-info/10 px-2 py-0.5 text-xs text-info">{data.demands.length}</span></div>
+          <div className="section-strip flex items-center gap-2 border-b border-border p-4"><ShoppingBag className="h-5 w-5 text-info" /><span className="font-semibold text-text">{ar ? 'طلبات العملاء' : 'Demandes clients'}</span><span className="rounded-full bg-info/10 px-2 py-0.5 text-xs text-info">{data.demands.length}</span></div>
           <ul className="divide-y divide-border">
             {data.demands.map((d) => (
               <li key={d.id} className="flex items-center justify-between p-3">

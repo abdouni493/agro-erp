@@ -68,7 +68,7 @@ export function Reports() {
     <>
       <PageHeader title={t('reports.title')} icon={<BarChart3 className="h-6 w-6" />} />
 
-      <Card className="mb-4 p-4">
+      <Card className="filter-panel mb-4 p-5">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           <Field label={t('reports.type')}>
             <Select value={type} onChange={(e) => setType(e.target.value)}>
@@ -99,13 +99,13 @@ export function Reports() {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button className="rounded-full border border-border px-3 py-1 text-xs hover:bg-surface-subtle" onClick={() => preset(monthStart(), today)}>
+          <button className="btn-secondary rounded-full px-3 py-1 text-xs" onClick={() => preset(monthStart(), today)}>
             {locale === 'ar' ? 'هذا الشهر' : 'Ce mois'}
           </button>
-          <button className="rounded-full border border-border px-3 py-1 text-xs hover:bg-surface-subtle" onClick={() => preset(`${new Date().getFullYear()}-01-01`, today)}>
+          <button className="btn-secondary rounded-full px-3 py-1 text-xs" onClick={() => preset(`${new Date().getFullYear()}-01-01`, today)}>
             {locale === 'ar' ? 'هذه السنة' : 'Cette année'}
           </button>
-          <button className="rounded-full border border-border px-3 py-1 text-xs hover:bg-surface-subtle" onClick={() => preset('', '')}>
+          <button className="btn-secondary rounded-full px-3 py-1 text-xs" onClick={() => preset('', '')}>
             {t('action.all')}
           </button>
         </div>

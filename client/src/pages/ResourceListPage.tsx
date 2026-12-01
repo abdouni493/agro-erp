@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useList, useLookups, useSaveResource } from '../api/hooks';
 import { DataTable, type Column } from '../components/DataTable';
 import { PageHeader, Button, Drawer, Field, Input, Textarea, Select, Money } from '../components/ui';
+import { ModalLayer, Presence } from '../components/motion';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/ui';
 import { ApiError } from '../api/client';
@@ -26,6 +27,7 @@ export function ResourceListPage({ module }: { module: string }) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [drawer, setDrawer] = useState<{ open: boolean; editing: Record<string, unknown> | null }>({ open: false, editing: null });
+  const [archiveId, setArchiveId] = useState<number | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -100,7 +102,7 @@ export function ResourceListPage({ module }: { module: string }) {
   };
 
   const archive = async (id: number) => {
-    if (!confirm(t('common.confirmArchive'))) return;
+    setArchiveId(null);
     try {
       await save.archive.mutateAsync(id);
       toast.push(t('common.saved'));
@@ -143,12 +145,12 @@ export function ResourceListPage({ module }: { module: string }) {
         rowActions={(row) => (
           <>
             {can(`${module}.update`) && (
-              <button className="btn-ghost p-1.5" title={t('action.edit')} onClick={() => openEdit(row as Record<string, unknown>)}>
+              <button className="row-action btn-ghost p-1.5" title={t('action.edit')} onClick={() => openEdit(row as Record<string, unknown>)}>
                 <Pencil className="h-4 w-4" />
               </button>
             )}
             {can(`${module}.archive`) && (
-              <button className="btn-ghost p-1.5 text-danger" title={t('action.archive')} onClick={() => archive(row.id)}>
+              <button className="row-action btn-ghost p-1.5 text-danger" title={t('action.archive')} onClick={() => setArchiveId(row.id)}>
                 <Archive className="h-4 w-4" />
               </button>
             )}
@@ -168,6 +170,18 @@ export function ResourceListPage({ module }: { module: string }) {
         }
       />
 
+      <Presence open={archiveId !== null}>
+        <ModalLayer label={t('action.archive')} onClose={() => setArchiveId(null)}>
+          <section className="confirm-panel card relative m-auto max-w-sm p-6">
+            <Archive className="mb-4 text-danger" />
+            <h2 className="font-semibold">{t('common.confirmArchive')}</h2>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button onClick={() => setArchiveId(null)}>{t('action.cancel')}</Button>
+              <Button variant="danger" onClick={() => archiveId !== null && void archive(archiveId)}>{t('action.archive')}</Button>
+            </div>
+          </section>
+        </ModalLayer>
+      </Presence>
       <Drawer
         open={drawer.open}
         onClose={() => setDrawer({ open: false, editing: null })}
@@ -183,7 +197,7 @@ export function ResourceListPage({ module }: { module: string }) {
           </div>
         }
       >
-        <div className="grid grid-cols-2 gap-4">
+        <div className="drawer-fields grid grid-cols-2 gap-x-5 gap-y-5">
           {cfg.fields.map((f) => (
             <div key={f.name} className={f.colSpan === 2 || f.type === 'textarea' ? 'col-span-2' : 'col-span-2 sm:col-span-1'}>
               <FormField f={f} value={form[f.name] ?? ''} onChange={(v) => setField(f.name, v)} error={errors[f.name]} lookups={lookups} locale={locale} />

@@ -204,7 +204,7 @@ export function Invoices() {
 
           <div className="grid grid-cols-2 items-end gap-3">
             <Field label={ar ? 'نسبة الضريبة (%)' : 'TVA (%)'}><Input type="number" step="0.01" value={head.tax_rate} onChange={(e) => setHead({ ...head, tax_rate: e.target.value })} /></Field>
-            <div className="rounded-control bg-surface-2 p-3 text-sm">
+            <div className="rounded-control bg-surface-subtle p-3 text-sm">
               <div className="flex justify-between text-text-muted"><span>{ar ? 'المجموع الفرعي' : 'Sous-total'}</span><Money minor={subtotal} /></div>
               <div className="flex justify-between text-text-muted"><span>{ar ? 'الضريبة' : 'TVA'}</span><Money minor={taxMinor} /></div>
               <div className="mt-1 flex justify-between border-t border-border pt-1 font-semibold text-text"><span>{t('common.total')}</span><Money minor={grandTotal} /></div>
@@ -230,7 +230,7 @@ export function Invoices() {
       >
         {payFor && (
           <div className="space-y-4">
-            <div className="rounded-control bg-surface-2 p-3 text-sm">
+            <div className="rounded-control bg-surface-subtle p-3 text-sm">
               <div className="flex justify-between"><span className="text-text-muted">{payFor.reference}</span><span className="font-medium">{payFor.counterparty}</span></div>
               <div className="mt-1 flex justify-between"><span className="text-text-muted">{ar ? 'الباقي المستحق' : 'Reste dû'}</span><Money minor={payFor.outstanding_minor} className="font-semibold" /></div>
             </div>
@@ -273,7 +273,7 @@ export function Invoices() {
                 </tbody>
               </table>
             </div>
-            <div className="rounded-control bg-surface-2 p-3">
+            <div className="rounded-control bg-surface-subtle p-3">
               <div className="flex justify-between text-text-muted"><span>{ar ? 'المجموع الفرعي' : 'Sous-total'}</span><Money minor={detail.subtotal_minor} /></div>
               <div className="flex justify-between text-text-muted"><span>{ar ? 'الضريبة' : 'TVA'} ({Math.round((detail.tax_rate ?? 0) * 100)}%)</span><Money minor={detail.tax_minor} /></div>
               <div className="flex justify-between font-semibold text-text"><span>{t('common.total')}</span><Money minor={detail.total_minor} /></div>

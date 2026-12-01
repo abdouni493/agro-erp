@@ -1,5 +1,7 @@
-import { createContext, useContext, useState, useCallback, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { X, Check, AlertTriangle, Loader2, Inbox } from 'lucide-react';
+import { createContext, useContext, useState, useLayoutEffect, useEffect, useCallback, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { createPortal } from 'react-dom';
+import { Presence, ModalLayer, ToastHostContext } from './motion';
+import { X, Check, AlertTriangle, Loader2, Inbox, PanelsTopLeft } from 'lucide-react';
 import { formatMoney } from '@shared/money';
 import { useI18n } from '../i18n';
 
@@ -28,7 +30,7 @@ export function Card({ className = '', children }: { className?: string; childre
 // --- Form primitives -------------------------------------------------------
 export function Field({ label, error, required, hint, children }: { label?: string; error?: string; required?: boolean; hint?: string; children: ReactNode }) {
   return (
-    <label className="block space-y-1.5">
+    <label className="block min-w-0 space-y-1.5">
       {label && (
         <span className="flex items-center gap-1 text-sm font-medium text-text">
           {label}
@@ -105,7 +107,7 @@ export function StatusBadge({ status }: { status: string | null | undefined }) {
   if (!status) return <span className="text-text-muted">—</span>;
   const tone = STATUS_TONE[status] ?? 'muted';
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${TONE_CLASS[tone]}`}>
+    <span className={`status-tag inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${TONE_CLASS[tone]}`}>
       {tStatus(status)}
     </span>
   );
@@ -114,11 +116,11 @@ export function StatusBadge({ status }: { status: string | null | undefined }) {
 // --- Page header -----------------------------------------------------------
 export function PageHeader({ title, subtitle, actions, icon }: { title: string; subtitle?: string; actions?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div className="page-heading mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="flex items-center gap-3">
         {icon && <div className="flex h-11 w-11 items-center justify-center rounded-card bg-primary/10 text-primary">{icon}</div>}
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-text">{title}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-text">{title}</h1>
           {subtitle && <p className="mt-0.5 text-sm text-text-muted">{subtitle}</p>}
         </div>
       </div>
@@ -137,12 +139,12 @@ export function StatCard({ label, value, hint, tone = 'default', icon }: { label
     info: 'text-info',
   };
   return (
-    <Card className="p-4">
+    <Card className={`stat-card tone-${tone} p-4`}>
       <div className="flex items-start justify-between gap-2">
         <span className="text-sm text-text-muted">{label}</span>
-        {icon && <span className={`${toneRing[tone]} opacity-80`}>{icon}</span>}
+        {icon && <span className="stat-chip">{icon}</span>}
       </div>
-      <div className={`mt-2 text-2xl font-semibold tracking-tight ${toneRing[tone]}`}>{value}</div>
+      <div className={`stat-value tnum mt-2 text-2xl font-semibold tracking-tight ${toneRing[tone]}`}>{value}</div>
       {hint && <div className="mt-1 text-xs text-text-muted">{hint}</div>}
     </Card>
   );
@@ -151,7 +153,7 @@ export function StatCard({ label, value, hint, tone = 'default', icon }: { label
 // --- Empty / Loading / Error states ----------------------------------------
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-card border border-dashed border-border bg-surface/50 px-6 py-14 text-center">
+    <div className="empty-state flex flex-col items-center justify-center gap-3 rounded-card border border-dashed border-border bg-surface/50 px-6 py-14 text-center">
       <Inbox className="h-10 w-10 text-text-muted/60" aria-hidden />
       <div>
         <p className="font-medium text-text">{title}</p>
@@ -167,32 +169,29 @@ export function Spinner({ className = '' }: { className?: string }) {
 export function LoadingBlock() {
   const { t } = useI18n();
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-text-muted">
-      <Spinner /> {t('common.loading')}
+    <div role="status" className="loading-block p-6">
+      <span className="sr-only">{t('common.loading')}</span>
+      {[0, 1, 2].map(i => <div aria-hidden key={i} className="skeleton" />)}
     </div>
   );
 }
 
 // --- Drawer ----------------------------------------------------------------
 export function Drawer({ open, onClose, title, children, footer, width = 'max-w-xl' }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; width?: string }) {
-  const { dir } = useI18n();
-  if (!open) return null;
-  const side = dir === 'rtl' ? 'left-0' : 'right-0';
-  const translate = dir === 'rtl' ? 'animate-[slideInL_.26s_ease-out]' : 'animate-[slideInR_.26s_ease-out]';
+  const { t } = useI18n();
   return (
-    <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-black/40 animate-[fadeIn_.18s_ease-out]" onClick={onClose} />
-      <div className={`absolute ${side} top-0 flex h-full w-full ${width} flex-col bg-surface shadow-2xl ${translate}`}>
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="text-lg font-semibold text-text">{title}</h2>
-          <button className="btn-ghost -mr-2 p-2" onClick={onClose} aria-label="Fermer">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="border-t border-border px-5 py-3">{footer}</div>}
-      </div>
-    </div>
+    <Presence open={open}>
+      <ModalLayer label={title} onClose={onClose}>
+        <section className={`drawer-panel absolute end-0 inset-y-0 flex w-full ${width} flex-col bg-surface shadow-xl`}>
+          <header className="drawer-heading flex items-center justify-between gap-4 px-6 py-5">
+            <div className="flex min-w-0 items-center gap-3"><span className="drawer-mark"><PanelsTopLeft size={20} aria-hidden /></span><h2 className="text-xl font-semibold tracking-tight">{title}</h2></div>
+            <button className="btn-ghost p-2" onClick={onClose} aria-label={t('action.close')}><X className="h-5 w-5" /></button>
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">{children}</div>
+          {footer && <footer className="surface-glass border-t border-border px-6 py-4">{footer}</footer>}
+        </section>
+      </ModalLayer>
+    </Presence>
   );
 }
 
@@ -207,31 +206,37 @@ interface ToastCtx {
 }
 const ToastContext = createContext<ToastCtx | null>(null);
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const [host] = useState(() => document.createElement('div'));
+  useLayoutEffect(() => {
+    document.body.append(host);
+    return () => host.remove();
+  }, [host]);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const remove = useCallback((id: number) => setToasts(items => items.filter(item => item.id !== id)), []);
   const push = useCallback((message: string, tone: Toast['tone'] = 'success') => {
     const id = Date.now() + Math.random();
     setToasts((t) => [...t, { id, message, tone }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4000);
   }, []);
   return (
     <ToastContext.Provider value={{ push }}>
-      {children}
-      <div className="fixed bottom-4 end-4 z-[60] flex flex-col gap-2">
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className={`flex items-center gap-2 rounded-control px-4 py-2.5 text-sm text-white shadow-lg animate-[slideInUp_.2s_ease-out] ${
-              t.tone === 'error' ? 'bg-danger' : t.tone === 'info' ? 'bg-info' : 'bg-primary'
-            }`}
-            role="status"
-          >
-            {t.tone === 'error' ? <AlertTriangle className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-            {t.message}
-          </div>
-        ))}
-      </div>
+      <ToastHostContext.Provider value={host}>{children}</ToastHostContext.Provider>
+      {createPortal(<div className="pointer-events-none fixed bottom-4 end-4 z-[60] flex flex-col gap-2">
+        {toasts.map(toast => <ToastItem key={toast.id} toast={toast} remove={remove} />)}
+      </div>, host)}
     </ToastContext.Provider>
   );
+}
+function ToastItem({ toast, remove }: { toast: Toast; remove: (id: number) => void }) {
+  const [open, setOpen] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setOpen(false), 4000);
+    return () => clearTimeout(timer);
+  }, []);
+  return <div className={`toast tone-${toast.tone} ${open ? 'toast-enter' : 'toast-exit'}`} role="status"
+    onAnimationEnd={() => { if (!open) remove(toast.id); }}>
+    {toast.tone === 'error' ? <AlertTriangle size={18} /> : <Check size={18} />}
+    {toast.message}
+  </div>;
 }
 export function useToast(): ToastCtx {
   const ctx = useContext(ToastContext);

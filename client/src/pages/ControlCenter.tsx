@@ -27,7 +27,7 @@ export function ControlCenter() {
 
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.alerts.map((a) => (
-          <Link key={a.type} to={a.link} className={`flex items-center justify-between rounded-control border p-4 transition-all duration-fast hover:shadow-sm ${sevClass[a.severity] ?? sevClass.info}`}>
+          <Link key={a.type} to={a.link} className={`alert-tile flex items-center justify-between rounded-card border p-4 transition-all duration-fast hover:shadow-sm ${sevClass[a.severity] ?? sevClass.info}`}>
             <div className="flex items-center gap-3">
               <AlertTriangle className="h-5 w-5" />
               <span className="text-sm font-medium">{a.label}</span>
@@ -51,7 +51,7 @@ export function ControlCenter() {
               <li key={i}>
                 <Link to={ap.link} className="flex items-center justify-between p-4 transition-colors hover:bg-surface-subtle/50">
                   <div className="flex items-center gap-3">
-                    <span className="rounded bg-surface-2 px-2 py-0.5 text-xs font-medium text-text-muted">{ap.kind}</span>
+                    <span className="rounded bg-surface-subtle px-2 py-0.5 text-xs font-medium text-text-muted">{ap.kind}</span>
                     <span className="text-sm text-text">{ap.label}</span>
                   </div>
                   <ArrowRight className="h-4 w-4 text-text-muted rtl:rotate-180" />

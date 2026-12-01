@@ -430,5 +430,4 @@ export const STATUS_LABELS: Record<string, { fr: string; ar: string }> = {
   conge: { fr: 'Congé', ar: 'عطلة' },
   absence: { fr: 'Absence', ar: 'غياب' },
   en_relation: { fr: 'En relation', ar: 'قيد المطابقة' },
-  ouverte: { fr: 'Ouverte', ar: 'مفتوحة' },
 };

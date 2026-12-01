@@ -1,3 +1,5 @@
+import { Fieldscape } from '../components/Fieldscape';
+import { useReducedMotion } from '../components/motion';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, PieChart, Pie, Legend } from 'recharts';
@@ -22,6 +24,7 @@ interface DashboardData {
 const CHART_COLORS = ['rgb(var(--chart-1))', 'rgb(var(--chart-2))', 'rgb(var(--chart-3))', 'rgb(var(--chart-4))', 'rgb(var(--chart-5))', 'rgb(var(--chart-6))'];
 
 export function Dashboard() {
+  const reducedMotion = useReducedMotion();
   const { t, locale } = useI18n();
   const { user } = useAuth();
   const { data, isLoading } = useQuery({ queryKey: ['dashboard'], queryFn: () => api.get<DashboardData>('/dashboard') });
@@ -31,7 +34,7 @@ export function Dashboard() {
 
   return (
     <>
-      <PageHeader title={t('dash.title')} subtitle={`${t('dash.subtitle')} — ${user?.fullName}`} icon={<TrendingUp className="h-6 w-6" />} />
+      <div className="dashboard-hero"><Fieldscape /><PageHeader title={t('dash.title')} subtitle={`${t('dash.subtitle')} — ${user?.fullName}`} icon={<TrendingUp className="h-6 w-6" />} /></div>
 
       {/* Primary KPIs */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
@@ -58,7 +61,7 @@ export function Dashboard() {
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Revenue / expense chart */}
         {data.finance && (
-          <Card className="p-5 lg:col-span-2">
+          <Card className="chart-panel p-5 lg:col-span-2">
             <h3 className="mb-4 font-semibold text-text">{t('dash.chart.revExp')}</h3>
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={data.charts.revExp}>
@@ -70,15 +73,15 @@ export function Dashboard() {
                   formatter={(v: number) => formatMoney(v, locale)}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="revenue" name={t('dash.revenue')} fill="rgb(var(--chart-1))" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="expense" name={t('dash.expense')} fill="rgb(var(--chart-4))" radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={!reducedMotion} animationDuration={450} dataKey="revenue" name={t('dash.revenue')} fill="rgb(var(--chart-1))" radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={!reducedMotion} animationDuration={450} dataKey="expense" name={t('dash.expense')} fill="rgb(var(--chart-4))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </Card>
         )}
 
         {/* Alerts / control center */}
-        <Card className="p-5">
+        <Card className="chart-panel p-5">
           <h3 className="mb-4 flex items-center gap-2 font-semibold text-text">
             <AlertTriangle className="h-4 w-4 text-warning" />
             {t('dash.alerts')}
@@ -91,7 +94,7 @@ export function Dashboard() {
                 <li key={a.type}>
                   <Link to={a.link} className="flex items-center justify-between rounded-control border border-border px-3 py-2.5 text-sm transition-colors duration-fast hover:bg-surface-subtle">
                     <span className="text-text">{t(`alert.${a.type}`) === `alert.${a.type}` ? a.label : t(`alert.${a.type}`)}</span>
-                    <span className={`tnum rounded-full px-2 py-0.5 text-xs font-semibold ${a.severity === 'danger' ? 'bg-danger/12 text-danger' : a.severity === 'warning' ? 'bg-warning/15 text-warning' : 'bg-info/12 text-info'}`}>{a.count}</span>
+                    <span className={`tnum rounded-full px-2 py-0.5 text-xs font-semibold ${a.severity === 'danger' ? 'severity-chip bg-danger/12 text-danger' : a.severity === 'warning' ? 'severity-chip bg-warning/15 text-warning' : 'severity-chip bg-info/12 text-info'}`}>{a.count}</span>
                   </Link>
                 </li>
               ))}
@@ -101,7 +104,7 @@ export function Dashboard() {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="p-5">
+        <Card className="chart-panel p-5">
           <h3 className="mb-4 font-semibold text-text">{t('dash.chart.projectsByDept')}</h3>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart layout="vertical" data={data.charts.projectsByDept} margin={{ left: 20 }}>
@@ -109,7 +112,7 @@ export function Dashboard() {
               <XAxis type="number" tick={{ fontSize: 11, fill: 'rgb(var(--c-text-muted))' }} allowDecimals={false} />
               <YAxis type="category" dataKey="name" width={130} tick={{ fontSize: 11, fill: 'rgb(var(--c-text-muted))' }} />
               <Tooltip contentStyle={{ background: 'rgb(var(--c-surface))', border: '1px solid rgb(var(--c-border))', borderRadius: 8 }} />
-              <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+              <Bar isAnimationActive={!reducedMotion} animationDuration={450} dataKey="value" radius={[0, 4, 4, 0]}>
                 {data.charts.projectsByDept.map((_, i) => (
                   <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                 ))}
@@ -118,11 +121,11 @@ export function Dashboard() {
           </ResponsiveContainer>
         </Card>
 
-        <Card className="p-5">
+        <Card className="chart-panel p-5">
           <h3 className="mb-4 font-semibold text-text">{t('dash.chart.production')}</h3>
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>
-              <Pie data={data.charts.productionByCrop} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e) => e.name}>
+              <Pie isAnimationActive={!reducedMotion} animationDuration={450} data={data.charts.productionByCrop} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label={(e) => e.name}>
                 {data.charts.productionByCrop.map((_, i) => (
                   <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                 ))}

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { Menu, Sun, Moon, Bell, LogOut, Languages, ChevronDown, UserCircle } from 'lucide-react';
+import { Presence } from '../components/motion';
+import { Menu, Sun, Moon, Bell, LogOut, ChevronDown, UserCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n';
@@ -28,7 +29,7 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur">
+    <header className="surface-glass sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur">
       <button className="btn-ghost p-2" onClick={onToggleSidebar} aria-label="Menu">
         <Menu className="h-5 w-5" />
       </button>
@@ -39,13 +40,13 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
       <div className="flex items-center rounded-control border border-border p-0.5 text-sm">
         <button
           className={`rounded px-2 py-1 transition-colors duration-fast ${locale === 'fr' ? 'bg-primary text-primary-foreground' : 'text-text-muted hover:text-text'}`}
-          onClick={() => changeLocale('fr')}
+          aria-pressed={locale === 'fr'} onClick={() => changeLocale('fr')}
         >
           FR
         </button>
         <button
           className={`rounded px-2 py-1 font-arabic transition-colors duration-fast ${locale === 'ar' ? 'bg-primary text-primary-foreground' : 'text-text-muted hover:text-text'}`}
-          onClick={() => changeLocale('ar')}
+          aria-pressed={locale === 'ar'} onClick={() => changeLocale('ar')}
         >
           ع
         </button>
@@ -59,8 +60,13 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
         <Bell className="h-5 w-5" />
       </button>
 
-      <div className="relative" ref={menuRef}>
-        <button className="flex items-center gap-2 rounded-control px-2 py-1.5 hover:bg-surface-subtle" onClick={() => setMenuOpen((o) => !o)}>
+      <div className="relative" ref={menuRef} onKeyDown={event => {
+        if (event.key === 'Escape') {
+          setMenuOpen(false);
+          menuRef.current?.querySelector('button')?.focus();
+        }
+      }}>
+        <button className="flex items-center gap-2 rounded-control px-2 py-1.5 hover:bg-surface-subtle" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-primary">
             <UserCircle className="h-5 w-5" />
           </div>
@@ -70,8 +76,8 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
           </div>
           <ChevronDown className="h-4 w-4 text-text-muted" />
         </button>
-        {menuOpen && (
-          <div className="absolute end-0 mt-2 w-52 overflow-hidden rounded-card border border-border bg-surface shadow-lg animate-[fadeIn_.12s_ease-out]">
+        <Presence open={menuOpen}>
+          <div className="menu-pop absolute end-0 mt-2 w-52 overflow-hidden rounded-card border border-border bg-surface shadow-lg">
             <div className="border-b border-border px-4 py-3">
               <div className="truncate text-sm font-medium text-text">{user?.email}</div>
             </div>
@@ -80,7 +86,7 @@ export function Header({ onToggleSidebar }: { onToggleSidebar: () => void }) {
               {t('auth.logout')}
             </button>
           </div>
-        )}
+        </Presence>
       </div>
     </header>
   );

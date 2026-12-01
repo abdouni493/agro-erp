@@ -9,8 +9,8 @@ import { PageHeader, Card, LoadingBlock, EmptyState } from '../components/ui';
 interface Event { date: string; type: string; label: string; link: string }
 
 const typeColor: Record<string, string> = {
-  visite: 'bg-emerald-600', consultation: 'bg-sky-500', livraison: 'bg-amber-500', commande: 'bg-violet-500',
-  devis: 'bg-teal-500', conge: 'bg-orange-400', echeance: 'bg-rose-500',
+  visite: 'bg-primary', consultation: 'bg-info', livraison: 'bg-warning', commande: 'bg-[rgb(var(--grad-violet-from))]',
+  devis: 'bg-[rgb(var(--chart-6))]', conge: 'bg-accent-earth', echeance: 'bg-danger',
 };
 const typeLabel: Record<string, { fr: string; ar: string }> = {
   visite: { fr: 'Visite', ar: 'زيارة' }, consultation: { fr: 'Consultation', ar: 'استشارة' },
@@ -67,7 +67,7 @@ export function Calendar() {
               const key = `${monthKey}-${String(day).padStart(2, '0')}`;
               const dayEvents = byDate[key] ?? [];
               return (
-                <div key={key} className="min-h-[52px] rounded-control border border-border p-1 text-xs">
+                <div key={key} className="calendar-day tnum min-h-[52px] rounded-control border border-border p-1 text-xs">
                   <div className="text-text-muted">{day}</div>
                   <div className="mt-0.5 flex flex-wrap gap-0.5">
                     {dayEvents.slice(0, 4).map((e, j) => <span key={j} className={`h-1.5 w-1.5 rounded-full ${typeColor[e.type] ?? 'bg-text-muted'}`} title={e.label} />)}
@@ -90,7 +90,7 @@ export function Calendar() {
                   {evs.map((e, j) => (
                     <Link key={j} to={e.link} className="flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-surface-subtle/50">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${typeColor[e.type] ?? 'bg-text-muted'}`} />
-                      <span className="shrink-0 rounded bg-surface-2 px-1.5 py-0.5 text-[10px] text-text-muted">{(typeLabel[e.type] ?? { fr: e.type, ar: e.type })[ar ? 'ar' : 'fr']}</span>
+                      <span className="shrink-0 rounded bg-surface-subtle px-1.5 py-0.5 text-[10px] text-text-muted">{(typeLabel[e.type] ?? { fr: e.type, ar: e.type })[ar ? 'ar' : 'fr']}</span>
                       <span className="truncate text-text">{e.label}</span>
                     </Link>
                   ))}
