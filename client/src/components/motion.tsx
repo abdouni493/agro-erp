@@ -32,7 +32,8 @@ export function Presence({ open, children }: { open: boolean; children: ReactNod
   }, [open, children]);
   useEffect(() => {
     if (open || !retained) return;
-    const timer = setTimeout(() => setRetained(false), reduced ? 0 : 180);
+    // Must outlast the longest exit animation in tokens.css (dialog-out, 190ms).
+    const timer = setTimeout(() => setRetained(false), reduced ? 0 : 210);
     return () => clearTimeout(timer);
   }, [open, retained, reduced]);
   if (!open && (!retained || reduced)) return null;

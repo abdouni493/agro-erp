@@ -182,13 +182,16 @@ export function Drawer({ open, onClose, title, children, footer, width = 'max-w-
   return (
     <Presence open={open}>
       <ModalLayer className="action-layer" label={title} onClose={onClose}>
-        <section className={`action-panel relative flex w-full ${width} min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl`}>
-          <header className="drawer-heading flex shrink-0 items-center justify-between gap-4 px-4 py-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3"><span className="drawer-mark"><PanelsTopLeft size={20} aria-hidden /></span><h2 className="text-xl font-semibold tracking-tight">{title}</h2></div>
-            <button className="btn-ghost p-2" onClick={onClose} aria-label={t('action.close')}><X className="h-5 w-5" /></button>
+        <section className={`action-panel relative flex w-full ${width} min-h-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface`}>
+          <header className="drawer-heading flex shrink-0 items-start justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="drawer-mark"><PanelsTopLeft size={20} aria-hidden /></span>
+              <h2 className="truncate text-xl font-semibold tracking-tight sm:text-[1.35rem]">{title}</h2>
+            </div>
+            <button className="btn-ghost -me-1 shrink-0 rounded-full p-2" onClick={onClose} aria-label={t('action.close')}><X className="h-5 w-5" /></button>
           </header>
-          <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">{children}</div>
-          {footer && <footer className="shrink-0 border-t border-border bg-surface-subtle/60 px-4 py-3 sm:px-6">{footer}</footer>}
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-7">{children}</div>
+          {footer && <footer className="shrink-0 border-t border-border/80 bg-surface-subtle/70 px-5 py-3.5 sm:px-7">{footer}</footer>}
         </section>
       </ModalLayer>
     </Presence>

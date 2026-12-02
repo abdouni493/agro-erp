@@ -144,6 +144,8 @@
 :root {
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Centred dialogs settle with a small overshoot instead of easing flatly. */
+  --ease-dialog: cubic-bezier(0.16, 1.12, 0.28, 1);
   --inline-sign: 1;
 }
 :root,
@@ -562,27 +564,51 @@ button.rounded + button {
   backdrop-filter: blur(5px);
   animation: fadeIn 0.24s var(--ease-enter);
 }
+/* Every "new record" and row-action surface opens dead centre of the viewport. */
 .action-layer[open] {
   align-items: center;
   justify-content: center;
   padding: clamp(0.625rem, 3vmin, 2rem);
   height: 100dvh;
 }
+.action-layer .overlay-backdrop {
+  background: radial-gradient(ellipse at center, rgb(var(--c-depth) / 0.24), rgb(var(--c-depth) / 0.64));
+  backdrop-filter: blur(9px) saturate(118%);
+  animation: backdrop-in 260ms var(--ease-press) both;
+}
 .action-panel {
   max-height: 100%;
   transform-origin: center;
-  animation: action-enter 240ms var(--ease-enter) both;
+  border-color: rgb(var(--c-border) / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 1px 2px rgb(var(--c-depth) / 0.1),
+    0 34px 76px -26px rgb(var(--c-depth) / 0.58);
+  animation: dialog-in 300ms var(--ease-dialog) both;
 }
-.action-layer .overlay-backdrop {
-  background: radial-gradient(ellipse at center, rgb(var(--c-depth) / .30), rgb(var(--c-depth) / .58));
+/* A brand rail marks the panel edge the eye lands on first. */
+.action-panel::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--gradient-brand);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.action-panel.panel-danger::after {
+  background: linear-gradient(90deg, rgb(var(--c-danger)), rgb(var(--c-danger) / 0.4));
 }
 .mobile-panel {
   --travel: calc(-100% * var(--inline-sign));
   animation: slide-panel 0.26s var(--ease-enter);
 }
 .drawer-heading {
-  border-block-end: 1px solid rgb(var(--c-border));
-  background: linear-gradient(110deg, rgb(var(--grad-primary-from) / 0.15), rgb(var(--grad-primary-to) / 0.04));
+  border-block-end: 1px solid rgb(var(--c-border) / 0.8);
+  background:
+    linear-gradient(110deg, rgb(var(--grad-primary-from) / 0.18), rgb(var(--grad-primary-to) / 0.05)),
+    rgb(var(--c-surface));
 }
 .drawer-fields > div {
   min-width: 0;
@@ -631,15 +657,54 @@ button.rounded + button {
   animation: toast-out 0.17s ease-in both;
 }
 [data-presence='exit'] .action-panel {
-  animation: action-exit 165ms var(--ease-press) both;
+  animation: dialog-out 190ms var(--ease-press) both;
 }
-@keyframes action-enter {
-  from { opacity: 0; transform: translateY(14px) scale(.95); }
-  to { opacity: 1; transform: none; }
+[data-presence='exit'] .action-layer .overlay-backdrop {
+  animation: backdrop-out 190ms var(--ease-press) both;
 }
-@keyframes action-exit {
-  from { opacity: 1; transform: none; }
-  to { opacity: 0; transform: translateY(6px) scale(.975); }
+/* Grows out of the centre and sharpens; the reverse on the way out. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(16px);
+    filter: blur(7px);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(-8px);
+    filter: blur(5px);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 @keyframes panel-out {
   to {
@@ -760,6 +825,18 @@ button.rounded + button {
   border-radius: 0.8rem;
   background: var(--gradient-brand);
   color: rgb(var(--c-primary-foreground));
+  box-shadow: 0 6px 16px -8px rgb(var(--grad-primary-from) / 0.75);
+}
+/* Destructive confirmations get a tinted disc rather than a bare icon. */
+.confirm-mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: rgb(var(--c-danger) / 0.12);
+  color: rgb(var(--c-danger));
+  box-shadow: inset 0 0 0 1px rgb(var(--c-danger) / 0.22);
 }
 .section-strip,
 .filter-panel,

@@ -172,11 +172,11 @@ export function ResourceListPage({ module }: { module: string }) {
 
       <Presence open={archiveId !== null}>
         <ModalLayer className="action-layer" label={t('action.archive')} onClose={() => setArchiveId(null)}>
-          <section className="action-panel card relative w-full max-w-sm overflow-y-auto p-6">
-            <Archive className="mb-4 text-danger" />
-            <h2 className="font-semibold">{t('common.confirmArchive')}</h2>
-            <div className="mt-5 flex justify-end gap-2">
-              <Button onClick={() => setArchiveId(null)}>{t('action.cancel')}</Button>
+          <section className="action-panel panel-danger relative w-full max-w-md overflow-hidden rounded-3xl border border-border bg-surface p-6 text-center sm:p-7">
+            <span className="confirm-mark mx-auto mb-4 mt-1"><Archive size={22} aria-hidden /></span>
+            <h2 className="text-lg font-semibold tracking-tight">{t('common.confirmArchive')}</h2>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center">
+              <Button variant="secondary" onClick={() => setArchiveId(null)}>{t('action.cancel')}</Button>
               <Button variant="danger" onClick={() => archiveId !== null && void archive(archiveId)}>{t('action.archive')}</Button>
             </div>
           </section>
