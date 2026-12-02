@@ -192,17 +192,17 @@ export function Invoices() {
             <div className="space-y-2">
               {lines.map((l, i) => (
                 <div key={i} className="grid grid-cols-12 items-center gap-2 rounded-control border border-border p-2">
-                  <input className="input-base col-span-4" placeholder={ar ? 'الوصف' : 'Désignation'} value={l.label} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
-                  <input className="input-base col-span-2 text-end" type="number" step="any" placeholder={ar ? 'كمية' : 'Qté'} value={l.quantity} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, quantity: e.target.value } : x)))} />
-                  <input className="input-base col-span-3 text-end" type="number" step="0.01" placeholder={ar ? 'سعر الوحدة' : 'Prix unit.'} value={l.unit_price} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, unit_price: e.target.value } : x)))} />
-                  <div className="col-span-2 text-end text-xs tabular-nums text-text-muted"><Money minor={lineTotal(l)} /></div>
+                  <input className="input-base col-span-12 sm:col-span-4" placeholder={ar ? 'الوصف' : 'Désignation'} value={l.label} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
+                  <input className="input-base col-span-3 sm:col-span-2 text-end" type="number" step="any" placeholder={ar ? 'كمية' : 'Qté'} value={l.quantity} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, quantity: e.target.value } : x)))} />
+                  <input className="input-base col-span-4 sm:col-span-3 text-end" type="number" step="0.01" placeholder={ar ? 'سعر الوحدة' : 'Prix unit.'} value={l.unit_price} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, unit_price: e.target.value } : x)))} />
+                  <div className="col-span-4 sm:col-span-2 text-end text-xs tabular-nums text-text-muted"><Money minor={lineTotal(l)} /></div>
                   <button type="button" className="col-span-1 flex justify-center text-text-muted hover:text-danger" onClick={() => setLines(lines.length > 1 ? lines.filter((_, j) => j !== i) : [emptyLine()])} aria-label={t('action.delete')}><Trash2 className="h-4 w-4" /></button>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 items-end gap-3">
+          <div className="grid sm:grid-cols-2 items-end gap-3">
             <Field label={ar ? 'نسبة الضريبة (%)' : 'TVA (%)'}><Input type="number" step="0.01" value={head.tax_rate} onChange={(e) => setHead({ ...head, tax_rate: e.target.value })} /></Field>
             <div className="rounded-control bg-surface-subtle p-3 text-sm">
               <div className="flex justify-between text-text-muted"><span>{ar ? 'المجموع الفرعي' : 'Sous-total'}</span><Money minor={subtotal} /></div>

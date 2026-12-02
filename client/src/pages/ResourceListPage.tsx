@@ -171,8 +171,8 @@ export function ResourceListPage({ module }: { module: string }) {
       />
 
       <Presence open={archiveId !== null}>
-        <ModalLayer label={t('action.archive')} onClose={() => setArchiveId(null)}>
-          <section className="confirm-panel card relative m-auto max-w-sm p-6">
+        <ModalLayer className="action-layer" label={t('action.archive')} onClose={() => setArchiveId(null)}>
+          <section className="action-panel card relative w-full max-w-sm overflow-y-auto p-6">
             <Archive className="mb-4 text-danger" />
             <h2 className="font-semibold">{t('common.confirmArchive')}</h2>
             <div className="mt-5 flex justify-end gap-2">
